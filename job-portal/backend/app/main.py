@@ -1,0 +1,51 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.core.config import settings
+from app.core.middleware import RequestLoggingMiddleware
+from app.core.exceptions import setup_exception_handlers
+from app.api.v1.router import api_router
+from app.db.session import engine
+from sqlmodel import SQLModel
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title=settings.APP_NAME,
+        version="1.0.0",
+        docs_url="/docs" if settings.APP_ENV != "production" else None,
+        redoc_url="/redoc" if settings.APP_ENV != "production" else None,
+    )
+
+    # CORS
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.allowed_origins_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
+    )
+
+    # Request logging + correlation ID
+    app.add_middleware(RequestLoggingMiddleware)
+
+    # Custom exception handlers
+    setup_exception_handlers(app)
+
+    # Routes
+    app.include_router(api_router, prefix="/api/v1")
+
+    # Health check
+    @app.get("/health")
+    async def health():
+        return {"status": "ok"}
+
+    # Startup: create tables
+    @app.on_event("startup")
+    async def startup():
+        async with engine.begin() as conn:
+            await conn.run_sync(SQLModel.metadata.create_all)
+
+    return app
+
+
+app = create_app()
