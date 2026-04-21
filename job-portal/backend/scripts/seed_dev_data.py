@@ -13,16 +13,19 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sqlmodel import SQLModel
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.config import get_settings
+from app.core.config import settings
 from app.core.security import hash_password
 from app.models.user import User, UserRole
 from app.models.profile import JobSeekerProfile, EmployerProfile
 from app.models.job import Job, EmploymentType, ExperienceLevel, WorkModel, JobStatus
 from app.models.notification import Notification
 
-settings = get_settings()
+# settings imported directly
 
-engine = create_async_engine(settings.database_url, echo=False)
+# Use explicit DB path to avoid env override issues
+DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dev.db")
+DATABASE_URL = f"sqlite+aiosqlite:///{DB_PATH}"
+engine = create_async_engine(DATABASE_URL, echo=False)
 session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 

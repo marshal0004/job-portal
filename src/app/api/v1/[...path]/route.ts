@@ -41,20 +41,35 @@ async function ensureBackendRunning(): Promise<boolean> {
     const env = {
       ...process.env,
       PYTHONPATH: "/home/z/my-project/job-portal/backend",
+      // Override DATABASE_URL to use the backend's local SQLite DB
+      DATABASE_URL: "sqlite+aiosqlite:///./dev.db",
     };
 
     backendProcess = spawn(
-      "/home/z/my-project/job-portal/backend/venv/bin/python",
-      ["-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"],
+      "/home/z/my-project/job-portal/backend/.venv/bin/python",
+      ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"],
       {
         cwd: "/home/z/my-project/job-portal/backend",
         env,
         detached: true,
-        stdio: "ignore",
+        stdio: ["ignore", "pipe", "pipe"],
       }
     );
 
     backendProcess.unref();
+
+    // Log backend stdout/stderr for debugging
+    if (backendProcess.stdout) {
+      backendProcess.stdout.on("data", (data: Buffer) => {
+        console.log("[Backend]", data.toString().trim());
+      });
+    }
+    if (backendProcess.stderr) {
+      backendProcess.stderr.on("data", (data: Buffer) => {
+        console.error("[Backend]", data.toString().trim());
+      });
+    }
+
     backendProcess.on("error", (err) => {
       console.error("[API Proxy] Failed to start backend:", err);
       backendProcess = null;

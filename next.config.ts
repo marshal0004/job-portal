@@ -6,20 +6,8 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
-  async rewrites() {
-    return [
-      // Proxy API requests to FastAPI backend
-      {
-        source: "/api/v1/:path*",
-        destination: "http://localhost:8000/api/v1/:path*",
-      },
-      // Proxy upload paths
-      {
-        source: "/uploads/:path*",
-        destination: "http://localhost:8000/uploads/:path*",
-      },
-    ];
-  },
+  // API proxying is handled by the route handler at /api/v1/[...path]/route.ts
+  // which auto-starts the FastAPI backend process
 };
 
 export default nextConfig;
