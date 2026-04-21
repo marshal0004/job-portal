@@ -10,6 +10,12 @@ const useAuthStore = create((set) => ({
     set({ accessToken: token, isAuthenticated: !!token });
   },
 
+  setRole: (role) => {
+    localStorage.setItem('userRole', role);
+    set({ userRole: role });
+  },
+
+  // Alias for compatibility
   setUserRole: (role) => {
     localStorage.setItem('userRole', role);
     set({ userRole: role });

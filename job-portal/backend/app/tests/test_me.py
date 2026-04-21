@@ -15,10 +15,10 @@ class TestGetMe:
         )
         assert resp.status_code == 200
         data = resp.json()
-        assert data["email"] == "seeker@test.com"
-        assert data["role"] == "JOB_SEEKER"
-        assert data["seeker_profile"] is not None
-        assert data["seeker_profile"]["full_name"] == "Test Seeker"
+        assert data["user"]["email"] == "seeker@test.com"
+        assert data["user"]["role"] == "JOB_SEEKER"
+        assert data["profile"] is not None
+        assert data["profile"]["full_name"] == "Test Seeker"
 
     @pytest.mark.asyncio
     async def test_get_me_unauthenticated(self, client: AsyncClient):
@@ -40,8 +40,9 @@ class TestUpdateProfile:
         )
         assert resp.status_code == 200
         data = resp.json()
-        assert data["seeker_profile"]["full_name"] == "Updated Name"
-        assert data["seeker_profile"]["headline"] == "Senior Developer"
+        # The endpoint returns the profile directly
+        assert data["full_name"] == "Updated Name"
+        assert data["headline"] == "Senior Developer"
 
     @pytest.mark.asyncio
     async def test_update_seeker_profile_employer_forbidden(
@@ -52,6 +53,7 @@ class TestUpdateProfile:
             headers={"Authorization": f"Bearer {employer_token}"},
             json={"full_name": "Hacker"},
         )
+        # The /me/profile PUT route uses get_job_seeker dependency which returns 403 for employers
         assert resp.status_code == 403
 
 

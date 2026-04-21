@@ -1,4 +1,4 @@
-"""Tests for notifications — Sprint 0 basic implementation."""
+"""Tests for notifications."""
 
 import pytest
 from httpx import AsyncClient
@@ -64,6 +64,25 @@ class TestNotifications:
             "/api/v1/me/notifications/mark-read",
             headers={"Authorization": f"Bearer {seeker_token}"},
             json={"notification_ids": [notif.id]},
+        )
+        assert resp.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_mark_all_read(self, client: AsyncClient, seeker_user: User, seeker_token: str, db_session):
+        # Create two notifications
+        for i in range(2):
+            notif = Notification(
+                user_id=seeker_user.id,
+                type="SYSTEM",
+                title=f"Test {i}",
+            )
+            db_session.add(notif)
+        await db_session.commit()
+
+        resp = await client.post(
+            "/api/v1/me/notifications/mark-read",
+            headers={"Authorization": f"Bearer {seeker_token}"},
+            json={},
         )
         assert resp.status_code == 200
 

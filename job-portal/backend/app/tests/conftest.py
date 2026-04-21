@@ -10,11 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlmodel import SQLModel
 
 from app.core.security import create_access_token, hash_password
-from app.db.session import get_async_session
+from app.db.session import get_async_session, get_db
 from app.main import app
 from app.models import *  # noqa: F401,F403
 from app.models.user import User, UserRole
 from app.models.profile import JobSeekerProfile, EmployerProfile
+from app.models.job import Job, JobStatus, EmploymentType, WorkModel
 
 # Use in-memory SQLite for tests
 TEST_DATABASE_URL = "sqlite+aiosqlite://"
@@ -55,8 +56,12 @@ async def override_get_async_session() -> AsyncGenerator[AsyncSession, None]:
             await session.close()
 
 
-# Override the dependency
+# Alias so both dependency names are overridden
+override_get_db = override_get_async_session
+
+# Override the dependencies
 app.dependency_overrides[get_async_session] = override_get_async_session
+app.dependency_overrides[get_db] = override_get_db
 
 
 @pytest_asyncio.fixture
@@ -136,21 +141,62 @@ async def admin_user(db_session: AsyncSession) -> User:
 @pytest_asyncio.fixture
 def seeker_token(seeker_user) -> str:
     """Generate access token for seeker."""
-    return create_access_token(str(seeker_user.id), seeker_user.role.value)
+    return create_access_token({"sub": str(seeker_user.id), "role": seeker_user.role.value, "email": seeker_user.email})
 
 
 @pytest_asyncio.fixture
 def employer_token(employer_user) -> str:
     """Generate access token for employer."""
-    return create_access_token(str(employer_user.id), employer_user.role.value)
+    return create_access_token({"sub": str(employer_user.id), "role": employer_user.role.value, "email": employer_user.email})
 
 
 @pytest_asyncio.fixture
 def admin_token(admin_user) -> str:
     """Generate access token for admin."""
-    return create_access_token(str(admin_user.id), admin_user.role.value)
+    return create_access_token({"sub": str(admin_user.id), "role": admin_user.role.value, "email": admin_user.email})
 
 
 def auth_headers(token: str) -> dict:
     """Create authorization headers."""
     return {"Authorization": f"Bearer {token}"}
+
+
+@pytest_asyncio.fixture
+async def published_job(db_session: AsyncSession, employer_user: User) -> Job:
+    """Create a published job for testing applications, saved jobs, etc."""
+    job = Job(
+        employer_id=employer_user.id,
+        title="Senior Python Developer",
+        description="We are looking for an experienced Python developer to join our team.",
+        location="San Francisco, CA",
+        employment_type=EmploymentType.FULL_TIME,
+        experience_level="SENIOR",
+        salary_min=120000,
+        salary_max=180000,
+        salary_currency="USD",
+        remote_flag=True,
+        work_model=WorkModel.REMOTE,
+        required_skills='["Python", "FastAPI", "PostgreSQL"]',
+        status=JobStatus.PUBLISHED,
+    )
+    db_session.add(job)
+    await db_session.commit()
+    await db_session.refresh(job)
+    return job
+
+
+@pytest_asyncio.fixture
+async def draft_job(db_session: AsyncSession, employer_user: User) -> Job:
+    """Create a draft job for testing."""
+    job = Job(
+        employer_id=employer_user.id,
+        title="Draft Job Position",
+        description="This is a draft job posting.",
+        location="New York, NY",
+        employment_type=EmploymentType.FULL_TIME,
+        status=JobStatus.DRAFT,
+    )
+    db_session.add(job)
+    await db_session.commit()
+    await db_session.refresh(job)
+    return job

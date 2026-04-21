@@ -34,3 +34,7 @@ async def get_db():
             raise
         finally:
             await session.close()
+
+
+# Alias for test dependency override compatibility
+get_async_session = get_db

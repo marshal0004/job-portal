@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends, UploadFile, File
+from fastapi import APIRouter, Depends, UploadFile, File, Body
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
+from pydantic import BaseModel
 
 from app.db.session import get_db
 from app.api.v1.deps import get_current_user, get_current_verified_user, get_job_seeker
@@ -9,6 +10,12 @@ from app.schemas.user import (
     SeekerProfileUpdate, EmployerProfileUpdate, MeResponse,
 )
 from app.schemas.common import MessageResponse, PaginatedResponse
+
+
+class MarkReadRequest(BaseModel):
+    notification_ids: Optional[list[int]] = None
+
+
 from app.services.user_service import UserService
 from app.services.file_service import FileService
 from app.models.user import User, UserRole
@@ -175,12 +182,13 @@ async def get_notifications(
 
 @router.post("/notifications/mark-read")
 async def mark_notifications_read(
-    notification_ids: Optional[list[int]] = None,
+    data: MarkReadRequest = None,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Mark notification(s) as read. If no IDs provided, marks all as read."""
     from app.services.notification_service import NotificationService
+    notification_ids = data.notification_ids if data else None
     count = await NotificationService.mark_read(
         db=db, user_id=user.id, notification_ids=notification_ids,
     )

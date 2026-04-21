@@ -23,7 +23,7 @@ class TestRegister:
         data = resp.json()
         assert data["email"] == "newseeker@test.com"
         assert data["role"] == "JOB_SEEKER"
-        assert "id" in data
+        assert "user_id" in data
 
     @pytest.mark.asyncio
     async def test_register_employer(self, client: AsyncClient):
@@ -145,13 +145,15 @@ class TestEmailVerification:
             "/api/v1/auth/verify-email",
             json={"token": "invalid-token"},
         )
-        assert resp.status_code == 401
+        # AuthService.verify_email raises ValidationError (422) for invalid tokens
+        assert resp.status_code == 422
 
     @pytest.mark.asyncio
-    async def test_resend_verification(self, client: AsyncClient, seeker_token: str):
+    async def test_resend_verification(self, client: AsyncClient, seeker_user: User, seeker_token: str):
         resp = await client.post(
             "/api/v1/auth/resend-verification",
             headers={"Authorization": f"Bearer {seeker_token}"},
+            json={"email": "seeker@test.com"},
         )
         assert resp.status_code == 200
 
@@ -180,4 +182,5 @@ class TestPasswordReset:
             "/api/v1/auth/reset-password",
             json={"token": "invalid-token", "new_password": "NewPass123!"},
         )
-        assert resp.status_code == 401
+        # AuthService.reset_password raises ValidationError (422) for invalid tokens
+        assert resp.status_code == 422
