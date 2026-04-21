@@ -3,9 +3,9 @@
   "version": "0.2.0",
   "private": true,
   "scripts": {
-    "dev": "cd /home/z/my-project/job-portal/backend && python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 & sleep 2 && next dev -p 3000 2>&1 | tee dev.log",
+    "dev": "PYTHONPATH=/home/z/my-project/job-portal/backend /home/z/my-project/job-portal/backend/venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 & sleep 2 && next dev -p 3000 2>&1 | tee dev.log",
     "build": "next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
-    "start": "cd /home/z/my-project/job-portal/backend && python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 & sleep 2 && NODE_ENV=production node .next/standalone/server.js 2>&1 | tee server.log",
+    "start": "PYTHONPATH=/home/z/my-project/job-portal/backend /home/z/my-project/job-portal/backend/venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 & sleep 2 && NODE_ENV=production node .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",

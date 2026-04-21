@@ -1,4 +1,4 @@
-import { APPLICATION_STATUSES } from '../../utils/constants';
+import { APPLICATION_STATUSES, APPLICATION_STATUS_LIST } from '../../utils/constants';
 import { Check } from 'lucide-react';
 
 function ApplicationTimeline({ currentStatus }) {
@@ -8,7 +8,7 @@ function ApplicationTimeline({ currentStatus }) {
   const isWithdrawn = currentStatus === 'withdrawn';
 
   const steps = activeStatuses.map((status, index) => {
-    const config = APPLICATION_STATUSES.find((s) => s.value === status);
+    const config = APPLICATION_STATUS_LIST ? APPLICATION_STATUS_LIST.find((s) => s.value === status) : APPLICATION_STATUSES[status.toUpperCase()];
     const isCompleted = !isRejected && !isWithdrawn && index <= currentIndex;
     const isCurrent = !isRejected && !isWithdrawn && index === currentIndex;
 

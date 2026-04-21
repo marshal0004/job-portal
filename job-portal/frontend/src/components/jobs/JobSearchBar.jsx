@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
-import { useDebounce } from '../../hooks/useDebounce';
+import useDebounce from '../../hooks/useDebounce';
 import { useState, useEffect } from 'react';
 
 function JobSearchBar({ value, onChange, onSearch }) {

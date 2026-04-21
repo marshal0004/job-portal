@@ -1,4 +1,4 @@
-import { JobCard } from './JobCard';
+import JobCard from './JobCard';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { EmptyState } from '../ui/EmptyState';
 import { Pagination } from '../ui/Pagination';
