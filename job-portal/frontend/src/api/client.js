@@ -45,7 +45,7 @@ client.interceptors.response.use(
       } catch (refreshError) {
         failedQueue.forEach(({ reject }) => reject(refreshError));
         useAuthStore.getState().logout();
-        window.location.href = '/login';
+        window.location.href = '/portal/login';
         return Promise.reject(refreshError);
       } finally {
         refreshing = false;

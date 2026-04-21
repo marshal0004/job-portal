@@ -41,7 +41,7 @@ import AdminJobsPage from '../pages/admin/JobsPage';
 
 export default function AppRouter() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/portal">
       <div className="min-h-screen flex flex-col bg-gray-50">
         <Navbar />
         <main className="flex-1">
