@@ -69,9 +69,9 @@ export default function ApplicantsPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               { label: 'Total', count: applications.length },
-              { label: 'New', count: applications.filter((a) => a.status === 'applied').length },
-              { label: 'Interview', count: applications.filter((a) => a.status === 'interview').length },
-              { label: 'Offered', count: applications.filter((a) => a.status === 'offered').length },
+              { label: 'New', count: applications.filter((a) => a.status === 'APPLIED').length },
+              { label: 'Interview', count: applications.filter((a) => a.status === 'INTERVIEW').length },
+              { label: 'Offered', count: applications.filter((a) => a.status === 'OFFER').length },
             ].map((item) => (
               <Card key={item.label}>
                 <CardContent className="text-center py-3">

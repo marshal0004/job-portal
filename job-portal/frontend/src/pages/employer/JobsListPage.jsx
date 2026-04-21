@@ -116,9 +116,9 @@ export default function JobsListPage() {
                         <div className="flex items-center gap-2 flex-shrink-0">
                           <Badge
                             variant={
-                              job.status === 'published'
+                              job.status === 'PUBLISHED'
                                 ? 'success'
-                                : job.status === 'closed'
+                                : job.status === 'CLOSED'
                                 ? 'danger'
                                 : 'default'
                             }
@@ -138,34 +138,34 @@ export default function JobsListPage() {
                             <Eye className="h-3 w-3 mr-1" /> Applicants
                           </Button>
                         </Link>
-                        {job.status === 'draft' && (
+                        {job.status === 'DRAFT' && (
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => handleStatusChange(job.id, 'published')}
+                            onClick={() => handleStatusChange(job.id, 'PUBLISHED')}
                           >
                             <Play className="h-3 w-3 mr-1" /> Publish
                           </Button>
                         )}
-                        {job.status === 'published' && (
+                        {job.status === 'PUBLISHED' && (
                           <>
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => handleStatusChange(job.id, 'paused')}
+                              onClick={() => handleStatusChange(job.id, 'PAUSED')}
                             >
                               <Pause className="h-3 w-3 mr-1" /> Pause
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => handleStatusChange(job.id, 'closed')}
+                              onClick={() => handleStatusChange(job.id, 'CLOSED')}
                             >
                               <XCircle className="h-3 w-3 mr-1" /> Close
                             </Button>
                           </>
                         )}
-                        {job.status === 'draft' && (
+                        {job.status === 'DRAFT' && (
                           <Button
                             variant="ghost"
                             size="sm"

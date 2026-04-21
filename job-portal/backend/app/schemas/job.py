@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field
-from typing import Optional, List
+from pydantic import BaseModel, Field, field_validator
+from typing import Optional, List, Union
 from datetime import datetime
+import json
 from app.models.job import EmploymentType, ExperienceLevel, WorkModel, JobStatus
 
 
@@ -15,8 +16,17 @@ class JobCreate(BaseModel):
     salary_currency: str = "USD"
     remote_flag: bool = False
     work_model: WorkModel = WorkModel.ONSITE
-    required_skills: Optional[str] = None  # JSON array
+    required_skills: Optional[Union[str, List[str]]] = None  # JSON array string or list
     application_deadline: Optional[datetime] = None
+
+    @field_validator('required_skills', mode='before')
+    @classmethod
+    def normalize_required_skills(cls, v):
+        if v is None:
+            return None
+        if isinstance(v, list):
+            return json.dumps(v)
+        return v
 
     model_config = {"from_attributes": True}
 
@@ -32,8 +42,17 @@ class JobUpdate(BaseModel):
     salary_currency: Optional[str] = None
     remote_flag: Optional[bool] = None
     work_model: Optional[WorkModel] = None
-    required_skills: Optional[str] = None
+    required_skills: Optional[Union[str, List[str]]] = None
     application_deadline: Optional[datetime] = None
+
+    @field_validator('required_skills', mode='before')
+    @classmethod
+    def normalize_required_skills(cls, v):
+        if v is None:
+            return None
+        if isinstance(v, list):
+            return json.dumps(v)
+        return v
 
 
 class JobOut(BaseModel):
