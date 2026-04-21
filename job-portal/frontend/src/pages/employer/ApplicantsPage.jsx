@@ -13,7 +13,7 @@ import { Users, FileText, ArrowUpDown } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function ApplicantsPage() {
-  const { id } = useParams();
+  const { jobId } = useParams();
   const [job, setJob] = useState(null);
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,8 +23,8 @@ export default function ApplicantsPage() {
   const fetchData = () => {
     setLoading(true);
     Promise.all([
-      getEmployerJob(id).catch(() => null),
-      getJobApplications(id, { page, page_size: 10 }),
+      getEmployerJob(jobId).catch(() => null),
+      getJobApplications(jobId, { page, page_size: 10 }),
     ])
       .then(([jobRes, appsRes]) => {
         if (jobRes) setJob(jobRes.data);
@@ -37,7 +37,7 @@ export default function ApplicantsPage() {
 
   useEffect(() => {
     fetchData();
-  }, [id, page]);
+  }, [jobId, page]);
 
   const handleStatusChange = async (appId, status) => {
     try {

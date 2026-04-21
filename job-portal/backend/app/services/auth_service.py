@@ -53,7 +53,7 @@ class AuthService:
             email=email.lower(),
             password_hash=hash_password(password),
             role=role,
-            email_verified=False,
+            email_verified=settings.AUTO_VERIFY_EMAIL,  # Auto-verify in dev
             is_active=True,
         )
         db.add(user)

@@ -7,26 +7,26 @@ import { getEmployerJob, updateJob } from '../../api/employer';
 import { toast } from 'sonner';
 
 export default function EditJobPage() {
-  const { id } = useParams();
+  const { jobId } = useParams();
   const navigate = useNavigate();
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    getEmployerJob(id)
+    getEmployerJob(jobId)
       .then((res) => setJob(res.data))
       .catch(() => {
         toast.error('Failed to load job');
         navigate('/employer/jobs');
       })
       .finally(() => setLoading(false));
-  }, [id, navigate]);
+  }, [jobId, navigate]);
 
   const handleSubmit = async (data) => {
     try {
       setSaving(true);
-      await updateJob(id, data);
+      await updateJob(jobId, data);
       toast.success('Job updated successfully');
       navigate('/employer/jobs');
     } catch (err) {

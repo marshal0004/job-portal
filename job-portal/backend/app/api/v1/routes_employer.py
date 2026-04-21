@@ -5,6 +5,7 @@ from typing import Optional
 from app.db.session import get_db
 from app.api.v1.deps import get_employer, get_current_verified_user
 from app.schemas.common import MessageResponse, PaginatedResponse
+from app.schemas.job import JobCreate, JobUpdate
 from app.services.job_service import JobService
 from app.services.application_service import ApplicationService
 from app.services.file_service import FileService
@@ -76,12 +77,12 @@ async def get_employer_jobs(
 
 @router.post("/jobs", status_code=201)
 async def create_job(
-    data: dict,
+    data: JobCreate,
     user: User = Depends(get_employer),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new job posting."""
-    job = await JobService.create_job(db=db, employer_id=user.id, data=data)
+    job = await JobService.create_job(db=db, employer_id=user.id, data=data.model_dump(exclude_unset=True))
     return job
 
 
@@ -105,13 +106,13 @@ async def get_employer_job(
 @router.put("/jobs/{job_id}")
 async def update_job(
     job_id: int,
-    data: dict,
+    data: JobUpdate,
     user: User = Depends(get_employer),
     db: AsyncSession = Depends(get_db),
 ):
     """Update a job posting."""
     job = await JobService.update_job(
-        db=db, job_id=job_id, employer_id=user.id, data=data,
+        db=db, job_id=job_id, employer_id=user.id, data=data.model_dump(exclude_unset=True),
     )
     return job
 

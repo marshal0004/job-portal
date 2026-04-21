@@ -2,13 +2,13 @@ import { APPLICATION_STATUSES, APPLICATION_STATUS_LIST } from '../../utils/const
 import { Check } from 'lucide-react';
 
 function ApplicationTimeline({ currentStatus }) {
-  const activeStatuses = ['applied', 'reviewing', 'shortlisted', 'interview', 'offered'];
+  const activeStatuses = ['APPLIED', 'VIEWED', 'SHORTLISTED', 'INTERVIEW', 'OFFERED'];
   const currentIndex = activeStatuses.indexOf(currentStatus);
-  const isRejected = currentStatus === 'rejected';
-  const isWithdrawn = currentStatus === 'withdrawn';
+  const isRejected = currentStatus === 'REJECTED';
+  const isWithdrawn = currentStatus === 'WITHDRAWN';
 
   const steps = activeStatuses.map((status, index) => {
-    const config = APPLICATION_STATUS_LIST ? APPLICATION_STATUS_LIST.find((s) => s.value === status) : APPLICATION_STATUSES[status.toUpperCase()];
+    const config = APPLICATION_STATUS_LIST ? APPLICATION_STATUS_LIST.find((s) => s.value === status) : null;
     const isCompleted = !isRejected && !isWithdrawn && index <= currentIndex;
     const isCurrent = !isRejected && !isWithdrawn && index === currentIndex;
 

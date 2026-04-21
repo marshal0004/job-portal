@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     MAX_RESUME_SIZE_MB: int = 5
     MAX_LOGO_SIZE_MB: int = 2
 
+    AUTO_VERIFY_EMAIL: bool = True  # Auto-verify emails in development
     RATE_LIMIT_AUTH: str = "10/minute"
     RATE_LIMIT_SEARCH: str = "100/minute"
 

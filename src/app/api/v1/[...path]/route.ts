@@ -1,6 +1,120 @@
 import { NextRequest, NextResponse } from "next/server";
+import { spawn, ChildProcess } from "child_process";
 
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8000";
+let backendProcess: ChildProcess | null = null;
+let backendStarting = false;
+let backendReady = false;
+let lastCheck = 0;
+const CHECK_INTERVAL = 5000; // Check every 5 seconds
+
+async function ensureBackendRunning(): Promise<boolean> {
+  const now = Date.now();
+
+  // If we checked recently and it was ready, just return
+  if (backendReady && now - lastCheck < CHECK_INTERVAL) {
+    return true;
+  }
+
+  // Try to connect to the backend
+  try {
+    const response = await fetch(`${BACKEND_URL}/docs`, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(2000),
+    });
+    if (response.ok) {
+      backendReady = true;
+      lastCheck = now;
+      return true;
+    }
+  } catch {
+    // Backend not reachable
+  }
+
+  backendReady = false;
+
+  // Start the backend if not already starting
+  if (!backendStarting && !backendProcess) {
+    backendStarting = true;
+    console.log("[API Proxy] Starting FastAPI backend...");
+
+    const env = {
+      ...process.env,
+      PYTHONPATH: "/home/z/my-project/job-portal/backend",
+    };
+
+    backendProcess = spawn(
+      "/home/z/my-project/job-portal/backend/venv/bin/python",
+      ["-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"],
+      {
+        cwd: "/home/z/my-project/job-portal/backend",
+        env,
+        detached: true,
+        stdio: "ignore",
+      }
+    );
+
+    backendProcess.unref();
+    backendProcess.on("error", (err) => {
+      console.error("[API Proxy] Failed to start backend:", err);
+      backendProcess = null;
+      backendStarting = false;
+    });
+    backendProcess.on("exit", () => {
+      console.log("[API Proxy] Backend process exited");
+      backendProcess = null;
+      backendStarting = false;
+      backendReady = false;
+    });
+
+    // Wait for backend to be ready (up to 15 seconds)
+    for (let i = 0; i < 30; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      try {
+        const response = await fetch(`${BACKEND_URL}/docs`, {
+          method: "HEAD",
+          signal: AbortSignal.timeout(1000),
+        });
+        if (response.ok) {
+          console.log("[API Proxy] Backend is ready!");
+          backendReady = true;
+          backendStarting = false;
+          lastCheck = now;
+          return true;
+        }
+      } catch {
+        // Not ready yet
+      }
+    }
+
+    console.error("[API Proxy] Backend failed to start within 15 seconds");
+    backendStarting = false;
+    return false;
+  }
+
+  // If backend is starting, wait a bit
+  if (backendStarting) {
+    for (let i = 0; i < 10; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      try {
+        const response = await fetch(`${BACKEND_URL}/docs`, {
+          method: "HEAD",
+          signal: AbortSignal.timeout(1000),
+        });
+        if (response.ok) {
+          backendReady = true;
+          backendStarting = false;
+          lastCheck = Date.now();
+          return true;
+        }
+      } catch {
+        // Not ready yet
+      }
+    }
+  }
+
+  return false;
+}
 
 export async function GET(
   request: NextRequest,
@@ -42,6 +156,15 @@ async function proxyRequest(
   params: Promise<{ path: string[] }>,
   method: string
 ) {
+  // Ensure backend is running
+  const isRunning = await ensureBackendRunning();
+  if (!isRunning) {
+    return NextResponse.json(
+      { detail: "Backend service is starting up. Please try again in a moment." },
+      { status: 503 }
+    );
+  }
+
   const { path } = await params;
   const pathStr = path.join("/");
   const url = `${BACKEND_URL}/api/v1/${pathStr}`;
@@ -52,7 +175,8 @@ async function proxyRequest(
 
   try {
     const headers: Record<string, string> = {
-      "Content-Type": request.headers.get("Content-Type") || "application/json",
+      "Content-Type":
+        request.headers.get("Content-Type") || "application/json",
     };
 
     // Forward auth header
@@ -76,7 +200,6 @@ async function proxyRequest(
     if (method !== "GET" && method !== "HEAD") {
       const contentType = request.headers.get("Content-Type") || "";
       if (contentType.includes("multipart/form-data")) {
-        // Pass form data directly
         fetchOptions.body = await request.arrayBuffer();
       } else {
         fetchOptions.body = await request.text();
@@ -97,10 +220,12 @@ async function proxyRequest(
       status: response.status,
       headers: responseHeaders,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("API proxy error:", error);
+    // Mark backend as not ready so we'll check again next time
+    backendReady = false;
     return NextResponse.json(
-      { detail: "Backend service unavailable. Please start the FastAPI server." },
+      { detail: "Backend service unavailable." },
       { status: 502 }
     );
   }

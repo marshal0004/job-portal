@@ -37,7 +37,7 @@ function ApplicationCard({ application, onWithdraw }) {
             <Clock className="h-3 w-3" />
             Applied {formatDate(application.created_at || application.applied_at)}
           </span>
-          {onWithdraw && application.status === 'applied' && (
+          {onWithdraw && (application.status === 'APPLIED' || application.status === 'applied') && (
             <Button
               variant="ghost"
               size="sm"

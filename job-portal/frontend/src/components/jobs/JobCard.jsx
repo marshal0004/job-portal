@@ -38,7 +38,7 @@ export default function JobCard({ job, onSave, isSaved, onApply, hasApplied }) {
           </div>
           {job.required_skills && (
             <div className="flex flex-wrap gap-1.5 mt-2">
-              {JSON.parse(job.required_skills || '[]').slice(0, 5).map((skill) => (
+              {(Array.isArray(job.required_skills) ? job.required_skills : JSON.parse(job.required_skills || '[]')).slice(0, 5).map((skill) => (
                 <span key={skill} className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded-full">
                   {skill}
                 </span>
