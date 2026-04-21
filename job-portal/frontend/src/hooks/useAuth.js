@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../store/authStore';
+import useAuthStore from '../store/authStore';
 import * as authApi from '../api/auth';
 import { toast } from 'sonner';
 

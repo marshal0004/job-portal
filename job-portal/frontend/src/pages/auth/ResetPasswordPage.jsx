@@ -2,11 +2,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { Lock, Eye, EyeOff, Briefcase } from 'lucide-react';
+import { Eye, EyeOff, Briefcase } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Card, CardContent } from '../../components/ui/Card';
-import { resetPassword } from '../../api/auth';
+import { authAPI } from '../../api/auth';
 import { toast } from 'sonner';
 import { useState } from 'react';
 
@@ -20,7 +20,7 @@ const resetSchema = z
     path: ['confirmPassword'],
   });
 
-function ResetPasswordPage() {
+export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
@@ -40,7 +40,7 @@ function ResetPasswordPage() {
       return;
     }
     try {
-      await resetPassword(token, data.new_password);
+      await authAPI.resetPassword(token, data.new_password);
       toast.success('Password reset successfully');
       navigate('/login');
     } catch (err) {
@@ -50,7 +50,7 @@ function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="min-h-[calc(100vh-200px)] flex items-center justify-center px-4">
+      <div className="min-h-[80vh] flex items-center justify-center px-4">
         <div className="text-center">
           <h2 className="text-xl font-bold text-gray-900">Invalid or missing token</h2>
           <p className="text-gray-500 mt-2">Please request a new password reset link.</p>
@@ -63,7 +63,7 @@ function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-200px)] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
@@ -114,4 +114,4 @@ function ResetPasswordPage() {
   );
 }
 
-export { ResetPasswordPage };
+

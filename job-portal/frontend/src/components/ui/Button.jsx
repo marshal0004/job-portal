@@ -1,18 +1,13 @@
 import { forwardRef } from 'react';
-import { clsx } from 'clsx/tailwind-merge';
-import { twMerge } from 'tailwind-merge';
-
-function cn(...inputs) {
-  return twMerge(clsx(inputs));
-}
+import { cn } from '../../lib/utils';
 
 const variants = {
   primary:
-    'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
+    'bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-500',
   secondary:
     'bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-500',
   outline:
-    'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-blue-500',
+    'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-indigo-500',
   danger:
     'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
   ghost:
@@ -79,4 +74,5 @@ const Button = forwardRef(
 
 Button.displayName = 'Button';
 
-export { Button, cn };
+export { Button };
+export default Button;

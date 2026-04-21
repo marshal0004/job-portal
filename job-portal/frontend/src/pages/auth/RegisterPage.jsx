@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { authAPI } from '../../api/auth';
 import { toast } from 'sonner';
 import { Briefcase, Eye, EyeOff } from 'lucide-react';
@@ -44,7 +44,9 @@ export default function RegisterPage() {
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Briefcase className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+          <Link to="/" className="inline-block">
+            <Briefcase className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+          </Link>
           <h1 className="text-2xl font-bold text-gray-900">Create Account</h1>
           <p className="text-gray-500 mt-2">Join JobPortal today</p>
         </div>
@@ -131,7 +133,7 @@ export default function RegisterPage() {
         </form>
 
         <p className="text-center mt-6 text-sm text-gray-500">
-          Already have an account? <a href="/login" className="text-blue-600 font-medium hover:text-blue-700">Log in</a>
+          Already have an account? <Link to="/login" className="text-blue-600 font-medium hover:text-blue-700">Log in</Link>
         </p>
       </div>
     </div>

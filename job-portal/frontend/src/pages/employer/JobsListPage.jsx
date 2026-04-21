@@ -13,7 +13,7 @@ import { Briefcase, Plus, Edit, Trash2, Eye, Pause, Play, XCircle } from 'lucide
 import { formatDate, formatEmploymentType } from '../../utils/formatters';
 import { toast } from 'sonner';
 
-function JobsListPage() {
+export default function JobsListPage() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -199,4 +199,4 @@ function JobsListPage() {
   );
 }
 
-export { JobsListPage };
+

@@ -1,1 +1,3 @@
-import { NotificationsPage as NotificationsPageComponent } from '../../pages/seeker/NotificationsPage';
+import NotificationsPageComponent from './NotificationsPage';
+
+export default NotificationsPageComponent;

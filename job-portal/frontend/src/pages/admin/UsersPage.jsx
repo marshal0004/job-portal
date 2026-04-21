@@ -13,7 +13,7 @@ import { Users, Search, Shield, UserCheck, UserX, Mail } from 'lucide-react';
 import { formatDate, getInitials } from '../../utils/formatters';
 import { toast } from 'sonner';
 
-function AdminUsersPage() {
+export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -25,7 +25,7 @@ function AdminUsersPage() {
   const fetchUsers = () => {
     setLoading(true);
     client
-      .get('/api/v1/admin/users', { params: { q: search, page, page_size: 12 } })
+      .get('/admin/users', { params: { q: search, page, page_size: 12 } })
       .then((res) => {
         setUsers(res.data.items || res.data || []);
         setTotalPages(res.data.total_pages || res.data.pages || 1);
@@ -43,7 +43,7 @@ function AdminUsersPage() {
     try {
       setToggling(true);
       const newStatus = toggleUser.status === 'active' ? 'suspended' : 'active';
-      await client.patch(`/api/v1/admin/users/${toggleUser.id}/status`, { status: newStatus });
+      await client.patch(`/admin/users/${toggleUser.id}/status`, { status: newStatus });
       toast.success(`User ${newStatus}`);
       fetchUsers();
     } catch (err) {
@@ -154,4 +154,4 @@ function AdminUsersPage() {
   );
 }
 
-export { AdminUsersPage };
+

@@ -1,17 +1,16 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   MapPin,
   Clock,
   Building2,
   Bookmark,
   BookmarkCheck,
-  Share2,
   ArrowLeft,
   Briefcase,
-  Wifi,
   DollarSign,
   Calendar,
+  Wifi,
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -20,19 +19,21 @@ import { SalaryBadge } from '../../components/jobs/SalaryBadge';
 import { EmploymentTypeBadge } from '../../components/jobs/EmploymentTypeBadge';
 import { RemoteBadge } from '../../components/jobs/RemoteBadge';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
-import { getJob, applyToJob, toggleSaveJob } from '../../api/jobs';
-import { useAuthStore } from '../../store/authStore';
+import EmptyState from '../../components/ui/EmptyState';
+import { jobsAPI } from '../../api/jobs';
+import useAuthStore from '../../store/authStore';
 import {
   formatDate,
   formatSalary,
   formatEmploymentType,
   formatLocation,
   formatWorkModel,
+  formatRelativeDate,
 } from '../../utils/formatters';
+import { EMPLOYMENT_TYPES, EXPERIENCE_LEVELS } from '../../utils/constants';
 import { toast } from 'sonner';
-import { Link } from 'react-router-dom';
 
-function JobDetailPage() {
+export default function JobDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, userRole } = useAuthStore();
@@ -42,12 +43,13 @@ function JobDetailPage() {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    getJob(id)
+    setLoading(true);
+    jobsAPI.getJob(id)
       .then((res) => {
         setJob(res.data);
         setSaved(res.data.is_saved || false);
       })
-      .catch(() => toast.error('Failed to load job'))
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -58,7 +60,7 @@ function JobDetailPage() {
     }
     try {
       setApplying(true);
-      await applyToJob(id);
+      await jobsAPI.apply(id);
       toast.success('Application submitted!');
       setJob((prev) => ({ ...prev, has_applied: true }));
     } catch (err) {
@@ -74,9 +76,10 @@ function JobDetailPage() {
       return;
     }
     try {
-      await toggleSaveJob(id);
-      setSaved(!saved);
-      toast.success(saved ? 'Job unsaved' : 'Job saved');
+      const res = await jobsAPI.toggleSave(id);
+      const newSaved = !saved;
+      setSaved(newSaved);
+      toast.success(newSaved ? 'Job saved' : 'Job unsaved');
     } catch {
       toast.error('Failed to save job');
     }
@@ -86,7 +89,7 @@ function JobDetailPage() {
   if (!job) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-16 text-center">
-        <h2 className="text-2xl font-bold text-gray-900">Job not found</h2>
+        <EmptyState icon={Briefcase} title="Job not found" description="This job may have been removed or doesn't exist." />
         <Link to="/jobs">
           <Button variant="outline" className="mt-4">
             <ArrowLeft className="h-4 w-4 mr-1" /> Back to Jobs
@@ -127,22 +130,22 @@ function JobDetailPage() {
               <RemoteBadge model={job.work_model} />
               {job.experience_level && (
                 <Badge variant="purple">
-                  {job.experience_level.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+                  {EXPERIENCE_LEVELS.find(e => e.value === job.experience_level)?.label || job.experience_level.replace(/_/g, ' ')}
                 </Badge>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 mb-6">
-              {(job.city || job.state || job.country) && (
+              {formatLocation(job) && (
                 <span className="flex items-center gap-1">
                   <MapPin className="h-4 w-4" />
-                  {formatLocation(job.city, job.state, job.country)}
+                  {formatLocation(job)}
                 </span>
               )}
-              {job.created_at && (
+              {job.published_at && (
                 <span className="flex items-center gap-1">
                   <Clock className="h-4 w-4" />
-                  Posted {formatDate(job.created_at)}
+                  Posted {formatRelativeDate(job.published_at)}
                 </span>
               )}
               {job.deadline && (
@@ -155,7 +158,7 @@ function JobDetailPage() {
 
             {/* Actions */}
             <div className="flex flex-wrap gap-3 mb-8">
-              {userRole !== 'employer' && (
+              {isAuthenticated && userRole === 'JOB_SEEKER' && (
                 <Button
                   size="lg"
                   onClick={handleApply}
@@ -165,7 +168,12 @@ function JobDetailPage() {
                   {job.has_applied ? 'Already Applied' : 'Apply Now'}
                 </Button>
               )}
-              {isAuthenticated && userRole !== 'employer' && (
+              {!isAuthenticated && (
+                <Link to="/login">
+                  <Button size="lg">Login to Apply</Button>
+                </Link>
+              )}
+              {isAuthenticated && userRole === 'JOB_SEEKER' && (
                 <Button
                   variant="outline"
                   size="lg"
@@ -202,6 +210,17 @@ function JobDetailPage() {
                   <h2 className="text-lg font-semibold text-gray-900 mt-8 mb-3">Benefits</h2>
                   <div className="text-gray-600 whitespace-pre-wrap text-sm leading-relaxed">
                     {job.benefits}
+                  </div>
+                </>
+              )}
+
+              {job.required_skills && (
+                <>
+                  <h2 className="text-lg font-semibold text-gray-900 mt-8 mb-3">Required Skills</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {(Array.isArray(job.required_skills) ? job.required_skills : JSON.parse(job.required_skills || '[]')).map(skill => (
+                      <span key={skill} className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">{skill}</span>
+                    ))}
                   </div>
                 </>
               )}
@@ -261,13 +280,29 @@ function JobDetailPage() {
                     {formatWorkModel(job.work_model)}
                   </span>
                 </li>
-                {(job.city || job.country) && (
+                {formatLocation(job) !== 'Location not specified' && (
                   <li className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-gray-400" />
                     <span className="text-gray-500">Location:</span>
                     <span className="font-medium text-gray-900">
-                      {formatLocation(job.city, job.state, job.country)}
+                      {formatLocation(job)}
                     </span>
+                  </li>
+                )}
+                {job.published_at && (
+                  <li className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-gray-400" />
+                    <span className="text-gray-500">Posted:</span>
+                    <span className="font-medium text-gray-900">
+                      {formatRelativeDate(job.published_at)}
+                    </span>
+                  </li>
+                )}
+                {job.apply_count !== undefined && (
+                  <li className="flex items-center gap-2">
+                    <Briefcase className="h-4 w-4 text-gray-400" />
+                    <span className="text-gray-500">Applicants:</span>
+                    <span className="font-medium text-gray-900">{job.apply_count}</span>
                   </li>
                 )}
               </ul>
@@ -278,5 +313,3 @@ function JobDetailPage() {
     </div>
   );
 }
-
-export { JobDetailPage };

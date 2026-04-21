@@ -12,14 +12,15 @@ import { PageLoader } from '../../components/ui/LoadingSpinner';
 import { Badge } from '../../components/ui/Badge';
 import client from '../../api/client';
 import { Sidebar } from '../../components/layout/Sidebar';
+import { adminAPI } from '../../api/admin';
 
-function AdminDashboardPage() {
+export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     client
-      .get('/api/v1/admin/dashboard')
+      .get('/admin/dashboard')
       .then((res) => setStats(res.data))
       .catch(() => setStats({}))
       .finally(() => setLoading(false));
@@ -67,4 +68,4 @@ function AdminDashboardPage() {
   );
 }
 
-export { AdminDashboardPage };
+

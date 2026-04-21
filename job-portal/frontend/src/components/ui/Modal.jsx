@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
-import { cn } from './Button';
+import { cn } from '../../lib/utils';
 import { Button } from './Button';
 
 function Modal({ isOpen, onClose, title, children, className, size = 'md' }) {

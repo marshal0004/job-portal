@@ -21,7 +21,7 @@ const profileSchema = z.object({
   founded_year: z.string().optional(),
 });
 
-function CompanyProfilePage() {
+export default function CompanyProfilePage() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -195,4 +195,4 @@ function CompanyProfilePage() {
   );
 }
 
-export { CompanyProfilePage };
+

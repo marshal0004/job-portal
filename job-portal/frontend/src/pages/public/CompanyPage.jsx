@@ -4,14 +4,13 @@ import { Building2, MapPin, Globe, Users, ArrowLeft, Briefcase } from 'lucide-re
 import { Card, CardContent } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
-import { JobCard } from '../../components/jobs/JobCard';
+import JobCard from '../../components/jobs/JobCard';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
-import { EmptyState } from '../../components/ui/EmptyState';
-import { getCompany } from '../../api/jobs';
-import { searchJobs } from '../../api/jobs';
+import EmptyState from '../../components/ui/EmptyState';
+import { jobsAPI } from '../../api/jobs';
 import { toast } from 'sonner';
 
-function CompanyPage() {
+export default function CompanyPage() {
   const { id } = useParams();
   const [company, setCompany] = useState(null);
   const [jobs, setJobs] = useState([]);
@@ -19,8 +18,8 @@ function CompanyPage() {
 
   useEffect(() => {
     Promise.all([
-      getCompany(id),
-      searchJobs({ company_id: id, page_size: 10 }),
+      jobsAPI.getCompany(id),
+      jobsAPI.search({ company_id: id, page_size: 10 }),
     ])
       .then(([companyRes, jobsRes]) => {
         setCompany(companyRes.data);
@@ -34,7 +33,7 @@ function CompanyPage() {
   if (!company) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-16 text-center">
-        <h2 className="text-2xl font-bold text-gray-900">Company not found</h2>
+        <EmptyState icon={Building2} title="Company not found" />
         <Link to="/companies">
           <Button variant="outline" className="mt-4">
             <ArrowLeft className="h-4 w-4 mr-1" /> Back to Companies
@@ -121,7 +120,9 @@ function CompanyPage() {
         ) : (
           <div className="grid gap-4">
             {jobs.map((job) => (
-              <JobCard key={job.id} job={job} />
+              <Link key={job.id} to={`/jobs/${job.id}`}>
+                <JobCard job={job} />
+              </Link>
             ))}
           </div>
         )}
@@ -129,5 +130,3 @@ function CompanyPage() {
     </div>
   );
 }
-
-export { CompanyPage };

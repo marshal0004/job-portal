@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { cn } from './Button';
+import { cn } from '../../lib/utils';
 
 const Select = forwardRef(
   ({ className, label, error, id, children, ...props }, ref) => {

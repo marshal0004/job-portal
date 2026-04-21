@@ -12,7 +12,7 @@ import { getJobApplications, updateApplicationStatus, getEmployerJob } from '../
 import { Users, FileText, ArrowUpDown } from 'lucide-react';
 import { toast } from 'sonner';
 
-function ApplicantsPage() {
+export default function ApplicantsPage() {
   const { id } = useParams();
   const [job, setJob] = useState(null);
   const [applications, setApplications] = useState([]);
@@ -108,4 +108,4 @@ function ApplicantsPage() {
   );
 }
 
-export { ApplicantsPage };
+

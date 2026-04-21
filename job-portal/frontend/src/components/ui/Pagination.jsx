@@ -1,11 +1,21 @@
-export default function Pagination({ page, pages, onPageChange }) {
-  if (pages <= 1) return null;
+function Pagination({
+  page,
+  pages,
+  totalPages,
+  currentPage,
+  onPageChange,
+}) {
+  // Support both prop naming conventions
+  const activePage = currentPage || page || 1;
+  const totalPagesVal = totalPages || pages || 1;
+
+  if (totalPagesVal <= 1) return null;
 
   const getPages = () => {
     const items = [];
     const maxVisible = 5;
-    let start = Math.max(1, page - Math.floor(maxVisible / 2));
-    let end = Math.min(pages, start + maxVisible - 1);
+    let start = Math.max(1, activePage - Math.floor(maxVisible / 2));
+    let end = Math.min(totalPagesVal, start + maxVisible - 1);
     start = Math.max(1, end - maxVisible + 1);
 
     for (let i = start; i <= end; i++) items.push(i);
@@ -15,8 +25,8 @@ export default function Pagination({ page, pages, onPageChange }) {
   return (
     <div className="flex items-center justify-center gap-1 mt-6">
       <button
-        onClick={() => onPageChange(page - 1)}
-        disabled={page <= 1}
+        onClick={() => onPageChange(activePage - 1)}
+        disabled={activePage <= 1}
         className="px-3 py-2 text-sm rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
       >
         Previous
@@ -26,7 +36,7 @@ export default function Pagination({ page, pages, onPageChange }) {
           key={p}
           onClick={() => onPageChange(p)}
           className={`px-3 py-2 text-sm rounded-lg border ${
-            p === page
+            p === activePage
               ? 'bg-blue-600 text-white border-blue-600'
               : 'border-gray-300 hover:bg-gray-50'
           }`}
@@ -35,8 +45,8 @@ export default function Pagination({ page, pages, onPageChange }) {
         </button>
       ))}
       <button
-        onClick={() => onPageChange(page + 1)}
-        disabled={page >= pages}
+        onClick={() => onPageChange(activePage + 1)}
+        disabled={activePage >= totalPagesVal}
         className="px-3 py-2 text-sm rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
       >
         Next
@@ -44,3 +54,6 @@ export default function Pagination({ page, pages, onPageChange }) {
     </div>
   );
 }
+
+export { Pagination };
+export default Pagination;

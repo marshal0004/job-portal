@@ -9,9 +9,9 @@ import { getNotifications, markNotificationsRead } from '../../api/notifications
 import { Bell, Check, CheckCheck } from 'lucide-react';
 import { formatDate } from '../../utils/formatters';
 import { toast } from 'sonner';
-import { cn } from '../../components/ui/Button';
+import { cn } from '../../lib/utils';
 
-function NotificationsPage() {
+export default function NotificationsPage() {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -135,4 +135,4 @@ function NotificationsPage() {
   );
 }
 
-export { NotificationsPage };
+

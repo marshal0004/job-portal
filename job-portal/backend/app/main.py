@@ -1,11 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 from app.core.middleware import RequestLoggingMiddleware
 from app.core.exceptions import setup_exception_handlers
 from app.api.v1.router import api_router
 from app.db.session import engine
 from sqlmodel import SQLModel
+import os
 
 
 def create_app() -> FastAPI:
@@ -34,16 +36,24 @@ def create_app() -> FastAPI:
     # Routes
     app.include_router(api_router, prefix="/api/v1")
 
+    # Static files for uploads
+    upload_dir = settings.UPLOAD_DIR
+    if os.path.isdir(upload_dir):
+        app.mount("/uploads", StaticFiles(directory=upload_dir), name="uploads")
+
     # Health check
     @app.get("/health")
     async def health():
         return {"status": "ok"}
 
-    # Startup: create tables
+    # Startup: create tables + upload directories
     @app.on_event("startup")
     async def startup():
         async with engine.begin() as conn:
             await conn.run_sync(SQLModel.metadata.create_all)
+        # Ensure upload directories exist
+        os.makedirs(os.path.join(upload_dir, "resumes"), exist_ok=True)
+        os.makedirs(os.path.join(upload_dir, "logos"), exist_ok=True)
 
     return app
 

@@ -1,4 +1,4 @@
-import { cn } from './Button';
+import { cn } from '../../lib/utils';
 
 function Card({ className, children, ...props }) {
   return (

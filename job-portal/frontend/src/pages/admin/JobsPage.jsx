@@ -12,7 +12,7 @@ import { formatDate, formatEmploymentType } from '../../utils/formatters';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 
-function AdminJobsPage() {
+export default function AdminJobsPage() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -21,7 +21,7 @@ function AdminJobsPage() {
   const fetchJobs = () => {
     setLoading(true);
     client
-      .get('/api/v1/admin/jobs', { params: { page, page_size: 12 } })
+      .get('/admin/jobs', { params: { page, page_size: 12 } })
       .then((res) => {
         setJobs(res.data.items || res.data || []);
         setTotalPages(res.data.total_pages || res.data.pages || 1);
@@ -98,4 +98,4 @@ function AdminJobsPage() {
   );
 }
 
-export { AdminJobsPage };
+

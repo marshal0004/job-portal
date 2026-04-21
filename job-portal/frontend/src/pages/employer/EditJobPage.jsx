@@ -6,7 +6,7 @@ import { PageLoader } from '../../components/ui/LoadingSpinner';
 import { getEmployerJob, updateJob } from '../../api/employer';
 import { toast } from 'sonner';
 
-function EditJobPage() {
+export default function EditJobPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [job, setJob] = useState(null);
@@ -75,4 +75,4 @@ function EditJobPage() {
   );
 }
 
-export { EditJobPage };
+

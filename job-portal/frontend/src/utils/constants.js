@@ -26,22 +26,43 @@ export const JOB_STATUSES = {
   DRAFT: { label: 'Draft', color: 'bg-gray-100 text-gray-700' },
   PUBLISHED: { label: 'Published', color: 'bg-green-100 text-green-700' },
   CLOSED: { label: 'Closed', color: 'bg-red-100 text-red-700' },
-  EXPIRED: { label: 'Expired', color: 'bg-yellow-100 text-yellow-700' },
+  PAUSED: { label: 'Paused', color: 'bg-yellow-100 text-yellow-700' },
+  EXPIRED: { label: 'Expired', color: 'bg-orange-100 text-orange-700' },
 };
 
 export const APPLICATION_STATUSES = {
-  APPLIED: { label: 'Applied', color: 'bg-blue-100 text-blue-700' },
-  VIEWED: { label: 'Viewed', color: 'bg-purple-100 text-purple-700' },
-  SHORTLISTED: { label: 'Shortlisted', color: 'bg-indigo-100 text-indigo-700' },
-  INTERVIEW: { label: 'Interview', color: 'bg-yellow-100 text-yellow-700' },
-  OFFER: { label: 'Offer', color: 'bg-green-100 text-green-700' },
-  REJECTED: { label: 'Rejected', color: 'bg-red-100 text-red-700' },
-  HIRED: { label: 'Hired', color: 'bg-emerald-100 text-emerald-700' },
-  WITHDRAWN: { label: 'Withdrawn', color: 'bg-gray-100 text-gray-700' },
+  APPLIED: { label: 'Applied', color: 'bg-blue-100 text-blue-700', value: 'APPLIED' },
+  VIEWED: { label: 'Viewed', color: 'bg-purple-100 text-purple-700', value: 'VIEWED' },
+  SHORTLISTED: { label: 'Shortlisted', color: 'bg-indigo-100 text-indigo-700', value: 'SHORTLISTED' },
+  INTERVIEW: { label: 'Interview', color: 'bg-yellow-100 text-yellow-700', value: 'INTERVIEW' },
+  OFFER: { label: 'Offer', color: 'bg-green-100 text-green-700', value: 'OFFER' },
+  REJECTED: { label: 'Rejected', color: 'bg-red-100 text-red-700', value: 'REJECTED' },
+  HIRED: { label: 'Hired', color: 'bg-emerald-100 text-emerald-700', value: 'HIRED' },
+  WITHDRAWN: { label: 'Withdrawn', color: 'bg-gray-100 text-gray-700', value: 'WITHDRAWN' },
 };
+
+// Array version for iteration in selects/timelines
+export const APPLICATION_STATUS_LIST = Object.entries(APPLICATION_STATUSES).map(([key, val]) => ({
+  value: key,
+  ...val,
+}));
 
 export const COMPANY_SIZES = [
   '1-10', '11-50', '51-200', '201-1000', '1000+',
+];
+
+export const DATE_POSTED_OPTIONS = [
+  { value: 'today', label: 'Today' },
+  { value: '3days', label: 'Last 3 days' },
+  { value: 'week', label: 'Last week' },
+  { value: 'month', label: 'Last month' },
+];
+
+export const SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest First' },
+  { value: 'relevant', label: 'Most Relevant' },
+  { value: 'salary_desc', label: 'Salary: High to Low' },
+  { value: 'salary_asc', label: 'Salary: Low to High' },
 ];
 
 export { API_BASE_URL };

@@ -1,4 +1,4 @@
-export default function EmptyState({ icon: Icon, title, description, action }) {
+function EmptyState({ icon: Icon, title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       {Icon && <Icon className="w-16 h-16 text-gray-300 mb-4" />}
@@ -8,3 +8,6 @@ export default function EmptyState({ icon: Icon, title, description, action }) {
     </div>
   );
 }
+
+export { EmptyState };
+export default EmptyState;

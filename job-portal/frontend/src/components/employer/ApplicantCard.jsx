@@ -4,7 +4,7 @@ import { StatusBadge } from '../applications/StatusBadge';
 import { Select } from '../ui/Select';
 import { Modal } from '../ui/Modal';
 import { formatDate, getInitials } from '../../utils/formatters';
-import { APPLICATION_STATUSES } from '../../utils/constants';
+import { APPLICATION_STATUS_LIST } from '../../utils/constants';
 import { FileText, MessageSquare, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { saveApplicationNotes } from '../../api/employer';
@@ -70,7 +70,7 @@ function ApplicantCard({ application, onStatusChange }) {
               onChange={(e) => onStatusChange(application.id, e.target.value)}
               className="text-xs py-1"
             >
-              {APPLICATION_STATUSES.filter((s) => !['withdrawn'].includes(s.value)).map(
+              {APPLICATION_STATUS_LIST.filter((s) => !['WITHDRAWN'].includes(s.value)).map(
                 (s) => (
                   <option key={s.value} value={s.value}>
                     {s.label}

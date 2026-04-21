@@ -1,4 +1,4 @@
-import { cn } from '../ui/Button';
+import { cn } from '../../lib/utils';
 import { CheckCircle, Circle, AlertCircle } from 'lucide-react';
 
 function ProfileCompleteness({ profile }) {

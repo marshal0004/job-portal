@@ -1,4 +1,4 @@
-import { cn } from './Button';
+import { cn } from '../../lib/utils';
 
 const badgeVariants = {
   default: 'bg-gray-100 text-gray-800',

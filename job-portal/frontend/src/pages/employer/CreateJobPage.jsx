@@ -5,7 +5,7 @@ import { JobPostForm } from '../../components/employer/JobPostForm';
 import { createJob } from '../../api/employer';
 import { toast } from 'sonner';
 
-function CreateJobPage() {
+export default function CreateJobPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
@@ -38,4 +38,4 @@ function CreateJobPage() {
   );
 }
 
-export { CreateJobPage };
+

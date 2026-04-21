@@ -12,7 +12,7 @@ import { EMPLOYMENT_TYPES, WORK_MODELS, EXPERIENCE_LEVELS } from '../../utils/co
 import { Bell, Trash2, Plus, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
-function AlertsPage() {
+export default function AlertsPage() {
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -196,4 +196,4 @@ function AlertsPage() {
   );
 }
 
-export { AlertsPage };
+

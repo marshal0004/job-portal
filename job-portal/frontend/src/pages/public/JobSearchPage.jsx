@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { jobsAPI } from '../../api/jobs';
 import JobCard from '../../components/jobs/JobCard';
 import Pagination from '../../components/ui/Pagination';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import EmptyState from '../../components/ui/EmptyState';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import useDebounce from '../../hooks/useDebounce';
 import { EMPLOYMENT_TYPES, EXPERIENCE_LEVELS, WORK_MODELS } from '../../utils/constants';
 
@@ -38,32 +38,30 @@ export default function JobSearchPage() {
     setSearchParams(params);
   };
 
-  const searchJobs = async () => {
-    setLoading(true);
-    try {
-      const params = { page, page_size: 20, sort };
-      if (debouncedQ) params.q = debouncedQ;
-      if (debouncedLocation) params.location = debouncedLocation;
-      if (employmentType) params.employment_type = employmentType;
-      if (workModel) params.work_model = workModel;
-      if (experienceLevel) params.experience_level = experienceLevel;
-      if (salaryMin) params.salary_min = salaryMin;
-      if (salaryMax) params.salary_max = salaryMax;
-      const res = await jobsAPI.search(params);
-      setJobs(res.data.items || []);
-      setTotal(res.data.total || 0);
-      setPages(res.data.pages || 0);
-    } catch (err) {
-      console.error('Search failed:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useState(() => { searchJobs(); });
-  import('react').then(({ useEffect }) => {
-    useEffect(() => { searchJobs(); }, [debouncedQ, debouncedLocation, employmentType, workModel, experienceLevel, salaryMin, salaryMax, sort, page]);
-  });
+  useEffect(() => {
+    const searchJobs = async () => {
+      setLoading(true);
+      try {
+        const params = { page, page_size: 20, sort };
+        if (debouncedQ) params.q = debouncedQ;
+        if (debouncedLocation) params.location = debouncedLocation;
+        if (employmentType) params.employment_type = employmentType;
+        if (workModel) params.work_model = workModel;
+        if (experienceLevel) params.experience_level = experienceLevel;
+        if (salaryMin) params.salary_min = salaryMin;
+        if (salaryMax) params.salary_max = salaryMax;
+        const res = await jobsAPI.search(params);
+        setJobs(res.data.items || []);
+        setTotal(res.data.total || 0);
+        setPages(res.data.pages || 0);
+      } catch (err) {
+        console.error('Search failed:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    searchJobs();
+  }, [debouncedQ, debouncedLocation, employmentType, workModel, experienceLevel, salaryMin, salaryMax, sort, page]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

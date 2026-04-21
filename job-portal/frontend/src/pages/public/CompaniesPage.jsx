@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom';
 import { Building2, Search } from 'lucide-react';
 import { Card, CardContent } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
-import { EmptyState } from '../../components/ui/EmptyState';
-import { Pagination } from '../../components/ui/Pagination';
-import { getCompanies } from '../../api/jobs';
-import { useDebounce } from '../../hooks/useDebounce';
+import EmptyState from '../../components/ui/EmptyState';
+import Pagination from '../../components/ui/Pagination';
+import { jobsAPI } from '../../api/jobs';
+import useDebounce from '../../hooks/useDebounce';
+import { toast } from 'sonner';
 
-function CompaniesListPage() {
+export default function CompaniesPage() {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -21,10 +21,10 @@ function CompaniesListPage() {
 
   useEffect(() => {
     setLoading(true);
-    getCompanies({ q: debouncedSearch, page, page_size: 12 })
+    jobsAPI.getCompanies({ q: debouncedSearch, page, page_size: 12 })
       .then((res) => {
         setCompanies(res.data.items || res.data || []);
-        setTotalPages(res.data.total_pages || res.data.pages || 1);
+        setTotalPages(res.data.pages || res.data.total_pages || 1);
       })
       .catch(() => setCompanies([]))
       .finally(() => setLoading(false));
@@ -100,8 +100,8 @@ function CompaniesListPage() {
             ))}
           </div>
           <Pagination
-            currentPage={page}
-            totalPages={totalPages}
+            page={page}
+            pages={totalPages}
             onPageChange={setPage}
           />
         </>
@@ -109,5 +109,3 @@ function CompaniesListPage() {
     </div>
   );
 }
-
-export { CompaniesListPage };

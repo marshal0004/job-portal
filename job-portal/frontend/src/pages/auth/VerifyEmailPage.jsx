@@ -3,10 +3,10 @@ import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { CheckCircle, XCircle, Briefcase } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
-import { verifyEmail } from '../../api/auth';
+import { authAPI } from '../../api/auth';
 import { toast } from 'sonner';
 
-function VerifyEmailPage() {
+export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get('token');
@@ -17,7 +17,7 @@ function VerifyEmailPage() {
       setStatus('error');
       return;
     }
-    verifyEmail(token)
+    authAPI.verifyEmail(token)
       .then(() => {
         setStatus('success');
         toast.success('Email verified successfully!');
@@ -29,7 +29,7 @@ function VerifyEmailPage() {
   }, [token]);
 
   return (
-    <div className="min-h-[calc(100vh-200px)] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
@@ -80,4 +80,4 @@ function VerifyEmailPage() {
   );
 }
 
-export { VerifyEmailPage };
+

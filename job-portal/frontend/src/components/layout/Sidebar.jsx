@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import { useAuthStore } from '../../store/authStore';
-import { cn } from '../ui/Button';
+import useAuthStore from '../../store/authStore';
+import { cn } from '../../lib/utils';
 import {
   LayoutDashboard,
   Briefcase,
@@ -15,35 +15,36 @@ import {
   Shield,
 } from 'lucide-react';
 
+const seekerLinks = [
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', end: true },
+  { to: '/seeker/applications', icon: FileText, label: 'Applications' },
+  { to: '/seeker/saved', icon: Bookmark, label: 'Saved Jobs' },
+  { to: '/seeker/alerts', icon: AlertCircle, label: 'Job Alerts' },
+  { to: '/seeker/profile', icon: User, label: 'Profile' },
+  { to: '/seeker/notifications', icon: Bell, label: 'Notifications' },
+];
+
+const employerLinks = [
+  { to: '/employer/dashboard', icon: LayoutDashboard, label: 'Dashboard', end: true },
+  { to: '/employer/jobs', icon: Briefcase, label: 'My Jobs' },
+  { to: '/employer/jobs/new', icon: PlusCircle, label: 'Post Job' },
+  { to: '/employer/company', icon: Building2, label: 'Company Profile' },
+];
+
+const adminLinks = [
+  { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard', end: true },
+  { to: '/admin/users', icon: Users, label: 'Users' },
+  { to: '/admin/jobs', icon: Briefcase, label: 'Jobs' },
+  { to: '/admin/dashboard', icon: Shield, label: 'Settings' },
+];
+
 function Sidebar() {
   const { userRole } = useAuthStore();
 
-  const seekerLinks = [
-    { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { to: '/applications', icon: FileText, label: 'Applications' },
-    { to: '/saved-jobs', icon: Bookmark, label: 'Saved Jobs' },
-    { to: '/alerts', icon: AlertCircle, label: 'Job Alerts' },
-    { to: '/profile', icon: User, label: 'Profile' },
-    { to: '/notifications', icon: Bell, label: 'Notifications' },
-  ];
-
-  const employerLinks = [
-    { to: '/employer/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { to: '/employer/jobs', icon: Briefcase, label: 'My Jobs' },
-    { to: '/employer/jobs/new', icon: PlusCircle, label: 'Post Job' },
-    { to: '/employer/profile', icon: Building2, label: 'Company Profile' },
-  ];
-
-  const adminLinks = [
-    { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { to: '/admin/users', icon: Users, label: 'Users' },
-    { to: '/admin/jobs', icon: Briefcase, label: 'Jobs' },
-  ];
-
   const links =
-    userRole === 'admin'
+    userRole === 'ADMIN'
       ? adminLinks
-      : userRole === 'employer'
+      : userRole === 'EMPLOYER'
       ? employerLinks
       : seekerLinks;
 
@@ -52,9 +53,9 @@ function Sidebar() {
       <nav className="sticky top-20 space-y-1">
         {links.map((link) => (
           <NavLink
-            key={link.to}
+            key={link.to + link.label}
             to={link.to}
-            end={link.to === '/dashboard' || link.to === '/employer/dashboard' || link.to === '/admin/dashboard'}
+            end={link.end || false}
             className={({ isActive }) =>
               cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
@@ -72,5 +73,7 @@ function Sidebar() {
     </aside>
   );
 }
+
+export default Sidebar;
 
 export { Sidebar };
