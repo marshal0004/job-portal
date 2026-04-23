@@ -11,6 +11,7 @@ import {
   DollarSign,
   Calendar,
   Wifi,
+  Eye,
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -18,6 +19,9 @@ import { Card, CardContent } from '../../components/ui/Card';
 import { SalaryBadge } from '../../components/jobs/SalaryBadge';
 import { EmploymentTypeBadge } from '../../components/jobs/EmploymentTypeBadge';
 import { RemoteBadge } from '../../components/jobs/RemoteBadge';
+import SimilarJobs from '../../components/jobs/SimilarJobs';
+import SocialShare from '../../components/jobs/SocialShare';
+import JobFitScore from '../../components/jobs/JobFitScore';
 import { PageLoader } from '../../components/ui/LoadingSpinner';
 import EmptyState from '../../components/ui/EmptyState';
 import { jobsAPI } from '../../api/jobs';
@@ -117,10 +121,15 @@ export default function JobDetailPage() {
                 <Building2 className="h-7 w-7 text-blue-600" />
               </div>
               <div className="flex-1 min-w-0">
-                <h1 className="text-2xl font-bold text-gray-900">{job.title}</h1>
-                <p className="text-lg text-gray-600 mt-1">
-                  {job.company_name || job.company?.name || 'Company'}
-                </p>
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h1 className="text-2xl font-bold text-gray-900">{job.title}</h1>
+                    <p className="text-lg text-gray-600 mt-1">
+                      {job.company_name || job.company?.name || 'Company'}
+                    </p>
+                  </div>
+                  <SocialShare jobId={id} jobTitle={job.title} />
+                </div>
               </div>
             </div>
 
@@ -154,6 +163,17 @@ export default function JobDetailPage() {
                   Deadline: {formatDate(job.deadline)}
                 </span>
               )}
+              {job.views_count !== undefined && (
+                <span className="flex items-center gap-1">
+                  <Eye className="h-4 w-4" />
+                  {job.views_count.toLocaleString()} views
+                </span>
+              )}
+            </div>
+
+            {/* Job Fit Score */}
+            <div className="mb-6">
+              <JobFitScore jobId={id} />
             </div>
 
             {/* Actions */}
@@ -226,6 +246,9 @@ export default function JobDetailPage() {
               )}
             </div>
           </div>
+
+          {/* Similar Jobs */}
+          <SimilarJobs jobId={id} />
         </div>
 
         {/* Sidebar */}
@@ -303,6 +326,13 @@ export default function JobDetailPage() {
                     <Briefcase className="h-4 w-4 text-gray-400" />
                     <span className="text-gray-500">Applicants:</span>
                     <span className="font-medium text-gray-900">{job.apply_count}</span>
+                  </li>
+                )}
+                {job.views_count !== undefined && (
+                  <li className="flex items-center gap-2">
+                    <Eye className="h-4 w-4 text-gray-400" />
+                    <span className="text-gray-500">Views:</span>
+                    <span className="font-medium text-gray-900">{job.views_count.toLocaleString()}</span>
                   </li>
                 )}
               </ul>

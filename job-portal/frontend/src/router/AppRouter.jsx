@@ -17,6 +17,8 @@ import JobSearchPage from '../pages/public/JobSearchPage';
 import JobDetailPage from '../pages/public/JobDetailPage';
 import CompaniesPage from '../pages/public/CompaniesPage';
 import CompanyPage from '../pages/public/CompanyPage';
+import SalaryInsightsPage from '../pages/public/SalaryInsightsPage';
+import CompanyReviewsPage from '../pages/public/CompanyReviewsPage';
 
 // Seeker
 import SeekerDashboard from '../pages/seeker/DashboardPage';
@@ -52,6 +54,8 @@ export default function AppRouter() {
             <Route path="/jobs/:id" element={<JobDetailPage />} />
             <Route path="/companies" element={<CompaniesPage />} />
             <Route path="/companies/:id" element={<CompanyPage />} />
+            <Route path="/salary-insights" element={<SalaryInsightsPage />} />
+            <Route path="/reviews" element={<CompanyReviewsPage />} />
 
             {/* Auth */}
             <Route path="/login" element={<LoginPage />} />

@@ -66,7 +66,7 @@ class TestEmployerJobs:
             headers={"Authorization": f"Bearer {employer_token}"},
             json={
                 "title": "Software Engineer",
-                "description": "Build amazing things.",
+                "description": "Build amazing things. We are looking for a talented software engineer to join our growing team and help build the future.",
                 "location": "NYC",
                 "employment_type": "FULL_TIME",
             },

@@ -7,7 +7,10 @@ const toggleSave = (id) => client.post(`/jobs/${id}/save`);
 const getSimilar = (id) => client.get(`/jobs/${id}/similar`);
 const getCompanies = (params) => client.get('/companies', { params });
 const getCompany = (id) => client.get(`/companies/${id}`);
+const getSimilarJobs = (jobId) => client.get(`/jobs/${jobId}/similar`);
+const getSuggestions = (q) => client.get(`/jobs/suggestions`, { params: { q } });
+const shareJob = (jobId, platform) => client.post(`/jobs/${jobId}/share`, { platform });
 
-export const jobsAPI = { search, getJob, apply, toggleSave, getSimilar, getCompanies, getCompany };
+export const jobsAPI = { search, getJob, apply, toggleSave, getSimilar, getCompanies, getCompany, getSimilarJobs, getSuggestions, shareJob };
 
-export { search, getJob, apply, toggleSave, getSimilar, getCompanies, getCompany };
+export { search, getJob, apply, toggleSave, getSimilar, getCompanies, getCompany, getSimilarJobs, getSuggestions, shareJob };

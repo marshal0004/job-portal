@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import useCurrentUser from '../../hooks/useCurrentUser';
-import { Briefcase, Bell, User, LogOut, Menu, X, Search, Shield, Building2, ChevronDown } from 'lucide-react';
+import { Briefcase, Bell, User, LogOut, Menu, X, Search, Shield, Building2, ChevronDown, DollarSign, Star } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { meAPI } from '../../api/me';
 import { authAPI } from '../../api/auth';
@@ -86,6 +86,12 @@ export default function Navbar() {
                 <Search className="w-4 h-4" /> Find Jobs
               </Link>
               <Link to="/companies" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg text-sm font-medium transition-colors">Companies</Link>
+              <Link to="/salary-insights" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex items-center gap-1.5 text-sm font-medium transition-colors">
+                <DollarSign className="w-4 h-4" /> Salary
+              </Link>
+              <Link to="/reviews" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex items-center gap-1.5 text-sm font-medium transition-colors">
+                <Star className="w-4 h-4" /> Reviews
+              </Link>
             </div>
           </div>
 
@@ -185,6 +191,8 @@ export default function Navbar() {
         <div className="md:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-1">
           <Link to="/jobs" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Find Jobs</Link>
           <Link to="/companies" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Companies</Link>
+          <Link to="/salary-insights" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Salary</Link>
+          <Link to="/reviews" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Reviews</Link>
 
           {isAuthenticated ? (
             <>

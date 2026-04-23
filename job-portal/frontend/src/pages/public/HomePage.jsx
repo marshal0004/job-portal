@@ -1,24 +1,30 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { jobsAPI } from '../../api/jobs';
+import { newsletterAPI } from '../../api/newsletter';
+import useParticleCanvas from '../../hooks/useParticleCanvas';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import {
   Search, Briefcase, Users, TrendingUp, ArrowRight, MapPin, DollarSign,
   Clock, Star, Zap, Globe, ChevronRight, Building2, GraduationCap,
   Heart, Rocket, Shield, Award, Sparkles, Target, BarChart3, Laptop,
   Code2, Palette, Database, Cloud, LineChart, Megaphone, PenTool,
-  Headphones, Cpu, ChevronLeft, CheckCircle2, Play
+  Headphones, Cpu, ChevronLeft, CheckCircle2, Play, Mail, Send,
+  TrendingUp as TrendUp, Brain, BadgeCheck, Quote, CircleDollarSign,
+  MessageSquare, ThumbsUp, Eye, Lightbulb, Menu
 } from 'lucide-react';
 import { formatSalary, formatLocation, formatRelativeDate, formatEmploymentType } from '../../utils/formatters';
 
-/* ───────────────────── Animated Counter Hook ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   HOOKS — useCountUp & useTypingEffect (kept from original)
+   ═══════════════════════════════════════════════════════════════════ */
+
 function useCountUp(end, duration = 2000, startOnMount = true) {
   const [count, setCount] = useState(0);
   const frameRef = useRef(null);
 
   useEffect(() => {
     if (!startOnMount) return;
-    let start = 0;
     const startTime = performance.now();
     const animate = (now) => {
       const elapsed = now - startTime;
@@ -36,7 +42,6 @@ function useCountUp(end, duration = 2000, startOnMount = true) {
   return count;
 }
 
-/* ───────────────────── Typing Animation Hook ───────────────────── */
 function useTypingEffect(words, typingSpeed = 100, deletingSpeed = 50, pauseTime = 2000) {
   const [text, setText] = useState('');
   const [wordIndex, setWordIndex] = useState(0);
@@ -65,7 +70,10 @@ function useTypingEffect(words, typingSpeed = 100, deletingSpeed = 50, pauseTime
   return text;
 }
 
-/* ───────────────────── Skill Tag Data ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   STATIC DATA
+   ═══════════════════════════════════════════════════════════════════ */
+
 const TRENDING_SKILLS = [
   { name: 'React', icon: Code2, color: 'bg-sky-50 text-sky-700 border-sky-200' },
   { name: 'Python', icon: Cpu, color: 'bg-yellow-50 text-yellow-700 border-yellow-200' },
@@ -78,12 +86,12 @@ const TRENDING_SKILLS = [
 ];
 
 const JOB_CATEGORIES = [
-  { name: 'Technology', icon: Laptop, count: '2.5K+', color: 'from-blue-500 to-cyan-400', bg: 'bg-blue-50' },
-  { name: 'Data Science', icon: LineChart, count: '1.2K+', color: 'from-purple-500 to-pink-400', bg: 'bg-purple-50' },
-  { name: 'Design', icon: Palette, count: '800+', color: 'from-pink-500 to-rose-400', bg: 'bg-pink-50' },
-  { name: 'Marketing', icon: Megaphone, count: '600+', color: 'from-orange-500 to-amber-400', bg: 'bg-orange-50' },
-  { name: 'Finance', icon: BarChart3, count: '950+', color: 'from-green-500 to-emerald-400', bg: 'bg-green-50' },
-  { name: 'Support', icon: Headphones, count: '400+', color: 'from-teal-500 to-cyan-400', bg: 'bg-teal-50' },
+  { name: 'Technology', icon: Laptop, count: '2.5K+', color: 'from-blue-500 to-cyan-400', bg: 'bg-blue-50', accent: 'text-blue-600' },
+  { name: 'Data Science', icon: LineChart, count: '1.2K+', color: 'from-purple-500 to-pink-400', bg: 'bg-purple-50', accent: 'text-purple-600' },
+  { name: 'Design', icon: Palette, count: '800+', color: 'from-pink-500 to-rose-400', bg: 'bg-pink-50', accent: 'text-pink-600' },
+  { name: 'Marketing', icon: Megaphone, count: '600+', color: 'from-orange-500 to-amber-400', bg: 'bg-orange-50', accent: 'text-orange-600' },
+  { name: 'Finance', icon: BarChart3, count: '950+', color: 'from-green-500 to-emerald-400', bg: 'bg-green-50', accent: 'text-green-600' },
+  { name: 'Support', icon: Headphones, count: '400+', color: 'from-teal-500 to-cyan-400', bg: 'bg-teal-50', accent: 'text-teal-600' },
 ];
 
 const TESTIMONIALS = [
@@ -112,7 +120,8 @@ const TESTIMONIALS = [
 
 const TRUSTED_COMPANIES = [
   'Google', 'Microsoft', 'Amazon', 'Meta', 'Apple', 'Netflix',
-  'Stripe', 'Spotify', 'Airbnb', 'Uber'
+  'Stripe', 'Spotify', 'Airbnb', 'Uber', 'Tesla', 'Adobe',
+  'Salesforce', 'Oracle', 'IBM', 'Intel',
 ];
 
 const HOW_IT_WORKS_SEEKER = [
@@ -127,8 +136,70 @@ const HOW_IT_WORKS_EMPLOYER = [
   { step: '03', title: 'Hire the Best', desc: 'Make data-driven hiring decisions with analytics, scorecards, and seamless interview scheduling.', icon: Award },
 ];
 
-/* ───────────────────── Animated Section Wrapper ───────────────────── */
-function AnimatedSection({ children, className = '', delay = 0 }) {
+const SALARY_INSIGHTS = [
+  { role: 'Software Engineer', min: 85, max: 165, median: 120, color: 'from-indigo-500 to-blue-500' },
+  { role: 'Data Scientist', min: 90, max: 160, median: 125, color: 'from-purple-500 to-pink-500' },
+  { role: 'Product Manager', min: 95, max: 175, median: 135, color: 'from-emerald-500 to-teal-500' },
+  { role: 'UX Designer', min: 70, max: 140, median: 100, color: 'from-orange-500 to-amber-500' },
+  { role: 'DevOps Engineer', min: 90, max: 170, median: 130, color: 'from-cyan-500 to-sky-500' },
+];
+
+const COMPANY_REVIEWS = [
+  {
+    company: 'Google',
+    rating: 4.5,
+    reviews: '12.4K',
+    snippet: 'Great work-life balance and amazing perks. Culture of innovation and autonomy.',
+    logo: 'G',
+    logoColor: 'bg-blue-100 text-blue-700',
+  },
+  {
+    company: 'Stripe',
+    rating: 4.7,
+    reviews: '3.2K',
+    snippet: 'Exceptional engineering culture. Remote-first with strong emphasis on developer experience.',
+    logo: 'S',
+    logoColor: 'bg-violet-100 text-violet-700',
+  },
+  {
+    company: 'Airbnb',
+    rating: 4.3,
+    reviews: '6.8K',
+    snippet: 'Creative and inclusive workplace. Employees feel truly valued and empowered.',
+    logo: 'A',
+    logoColor: 'bg-rose-100 text-rose-700',
+  },
+];
+
+/* ═══════════════════════════════════════════════════════════════════
+   ENHANCED AnimatedSection — supports fade-up, fade-left, fade-right,
+   zoom-in, flip-up
+   ═══════════════════════════════════════════════════════════════════ */
+
+const ANIMATION_STYLES = {
+  'fade-up': {
+    hidden: 'opacity-0 translate-y-10',
+    visible: 'opacity-100 translate-y-0',
+  },
+  'fade-left': {
+    hidden: 'opacity-0 -translate-x-10',
+    visible: 'opacity-100 translate-x-0',
+  },
+  'fade-right': {
+    hidden: 'opacity-0 translate-x-10',
+    visible: 'opacity-100 translate-x-0',
+  },
+  'zoom-in': {
+    hidden: 'opacity-0 scale-90',
+    visible: 'opacity-100 scale-100',
+  },
+  'flip-up': {
+    hidden: 'opacity-0 [transform:perspective(600px)_rotateX(15deg)_translateY(20px)]',
+    visible: 'opacity-100 [transform:perspective(600px)_rotateX(0deg)_translateY(0px)]',
+  },
+};
+
+function AnimatedSection({ children, className = '', delay = 0, animation = 'fade-up' }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -141,10 +212,12 @@ function AnimatedSection({ children, className = '', delay = 0 }) {
     return () => observer.disconnect();
   }, []);
 
+  const style = ANIMATION_STYLES[animation] || ANIMATION_STYLES['fade-up'];
+
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'} ${className}`}
+      className={`transition-all duration-700 ${visible ? style.visible : style.hidden} ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}
@@ -152,11 +225,63 @@ function AnimatedSection({ children, className = '', delay = 0 }) {
   );
 }
 
-/* ───────────────────── Hero Section ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   Ripple Button — micro-interaction for primary buttons
+   ═══════════════════════════════════════════════════════════════════ */
+
+function RippleButton({ children, className = '', onClick, ...props }) {
+  const btnRef = useRef(null);
+
+  const handleClick = (e) => {
+    const btn = btnRef.current;
+    const rect = btn.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const ripple = document.createElement('span');
+    ripple.className = 'absolute rounded-full bg-white/30 animate-ping pointer-events-none';
+    ripple.style.left = `${x}px`;
+    ripple.style.top = `${y}px`;
+    ripple.style.width = ripple.style.height = '10px';
+    ripple.style.transform = 'translate(-50%,-50%)';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+    onClick?.(e);
+  };
+
+  return (
+    <button
+      ref={btnRef}
+      className={`relative overflow-hidden ${className}`}
+      onClick={handleClick}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   HERO SECTION — Particle canvas, gradient animation, glow search,
+   floating badge, floating stats
+   ═══════════════════════════════════════════════════════════════════ */
+
 function HeroSection() {
   const navigate = useNavigate();
+  const heroRef = useRef(null);
+  const canvasRef = useParticleCanvas(heroRef, {
+    particleCount: 55,
+    maxRadius: 2.5,
+    speed: 0.12,
+    parallaxStrength: 25,
+    baseColor: 'rgba(165,180,252,0.4)',
+    lineColor: 'rgba(165,180,252,0.1)',
+    lineDistance: 130,
+  });
+
   const [searchQuery, setSearchQuery] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+
   const typedText = useTypingEffect([
     'Dream Job',
     'Next Career',
@@ -176,9 +301,56 @@ function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-700 to-purple-800 text-white">
+    <section ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-blue-700 to-purple-800 text-white">
+      {/* Shifting gradient animation */}
+      <div
+        className="absolute inset-0 animate-pulse"
+        style={{
+          background: 'linear-gradient(135deg, rgba(79,70,229,0.6) 0%, rgba(37,99,235,0.4) 25%, rgba(147,51,234,0.5) 50%, rgba(37,99,235,0.4) 75%, rgba(79,70,229,0.6) 100%)',
+          backgroundSize: '400% 400%',
+          animation: 'gradientShift 8s ease infinite',
+        }}
+      />
+      <style>{`
+        @keyframes gradientShift {
+          0%   { background-position: 0% 50%; }
+          50%  { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50%      { transform: translateY(-8px); }
+        }
+        @keyframes floatSlow {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50%      { transform: translateY(-12px) rotate(2deg); }
+        }
+        @keyframes pulse-glow {
+          0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+          50%      { box-shadow: 0 0 40px rgba(99,102,241,0.5), 0 0 80px rgba(99,102,241,0.2); }
+        }
+        @keyframes badge-pulse {
+          0%, 100% { transform: scale(1); }
+          50%      { transform: scale(1.05); }
+        }
+        @keyframes marquee {
+          0%   { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        @keyframes shimmer {
+          0%   { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+      `}</style>
+
+      {/* Particle canvas */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 w-full h-full pointer-events-none z-[1]"
+      />
+
       {/* Animated background orbs */}
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden z-[1]">
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-blue-400/20 rounded-full blur-3xl animate-pulse" />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-300/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
@@ -189,9 +361,9 @@ function HeroSection() {
         }} />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 md:pt-24 md:pb-32">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 md:pt-24 md:pb-32">
         {/* Badge */}
-        <AnimatedSection className="text-center mb-6">
+        <AnimatedSection animation="zoom-in" className="text-center mb-6">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-sm font-medium">
             <Sparkles className="w-4 h-4 text-yellow-300" />
             #1 Job Platform — Trusted by 50K+ Professionals
@@ -199,7 +371,7 @@ function HeroSection() {
         </AnimatedSection>
 
         {/* Main heading */}
-        <AnimatedSection delay={100} className="text-center mb-8">
+        <AnimatedSection delay={100} animation="fade-up" className="text-center mb-8">
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold mb-4 leading-tight tracking-tight">
             Find Your{' '}
             <span className="relative inline-block">
@@ -215,9 +387,16 @@ function HeroSection() {
           </p>
         </AnimatedSection>
 
-        {/* Search bar */}
-        <AnimatedSection delay={200} className="max-w-4xl mx-auto mb-12">
-          <form onSubmit={handleSearch} className="bg-white/95 backdrop-blur-sm rounded-2xl p-2 shadow-2xl shadow-indigo-900/30 flex flex-col sm:flex-row gap-2">
+        {/* Search bar with glow effect */}
+        <AnimatedSection delay={200} animation="fade-up" className="max-w-4xl mx-auto mb-12">
+          <form
+            onSubmit={handleSearch}
+            className={`bg-white/95 backdrop-blur-md rounded-2xl p-2 flex flex-col sm:flex-row gap-2 transition-all duration-500 ${
+              searchFocused
+                ? 'shadow-2xl shadow-indigo-400/40 ring-2 ring-indigo-400/50 scale-[1.01]'
+                : 'shadow-2xl shadow-indigo-900/30'
+            }`}
+          >
             <div className="flex-1 flex items-center gap-2 px-4 py-3 rounded-xl hover:bg-gray-50 transition-colors">
               <Search className="w-5 h-5 text-gray-400 shrink-0" />
               <input
@@ -225,6 +404,8 @@ function HeroSection() {
                 placeholder="Job title, keyword, or company"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
                 className="w-full bg-transparent text-gray-900 placeholder-gray-400 outline-none text-base"
               />
             </div>
@@ -236,16 +417,18 @@ function HeroSection() {
                 placeholder="City or Remote"
                 value={searchLocation}
                 onChange={(e) => setSearchLocation(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
                 className="w-full bg-transparent text-gray-900 placeholder-gray-400 outline-none text-base"
               />
             </div>
-            <button
+            <RippleButton
               type="submit"
               className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-xl font-semibold hover:from-indigo-700 hover:to-blue-700 transition-all shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 shrink-0"
             >
               <Search className="w-4 h-4" />
               Search Jobs
-            </button>
+            </RippleButton>
           </form>
 
           {/* Quick search tags */}
@@ -255,7 +438,7 @@ function HeroSection() {
               <button
                 key={tag}
                 onClick={() => navigate(`/jobs?q=${tag}`)}
-                className="px-3 py-1 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full border border-white/20 transition-colors"
+                className="px-3 py-1 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full border border-white/20 transition-all duration-200 hover:scale-105"
               >
                 {tag}
               </button>
@@ -263,26 +446,58 @@ function HeroSection() {
           </div>
         </AnimatedSection>
 
-        {/* Live stats */}
-        <AnimatedSection delay={300} className="grid grid-cols-3 gap-4 md:gap-8 max-w-2xl mx-auto text-center">
+        {/* Floating stats cards */}
+        <AnimatedSection delay={300} animation="fade-up" className="grid grid-cols-3 gap-3 md:gap-6 max-w-2xl mx-auto">
           {[
             { value: jobsCount.toLocaleString() + '+', label: 'Active Jobs', icon: Briefcase },
             { value: companiesCount.toLocaleString() + '+', label: 'Companies', icon: Building2 },
             { value: seekersCount.toLocaleString() + '+', label: 'Job Seekers', icon: Users },
-          ].map((stat) => (
-            <div key={stat.label} className="group">
+          ].map((stat, i) => (
+            <div
+              key={stat.label}
+              className="group bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 md:p-5 text-center transition-all duration-300 hover:bg-white/15 hover:border-white/25 hover:-translate-y-1"
+              style={{ animation: `float ${3 + i * 0.5}s ease-in-out infinite`, animationDelay: `${i * 0.5}s` }}
+            >
               <div className="flex items-center justify-center gap-2 mb-1">
-                <stat.icon className="w-5 h-5 text-blue-200" />
-                <span className="text-2xl md:text-3xl font-extrabold">{stat.value}</span>
+                <stat.icon className="w-4 h-4 md:w-5 md:h-5 text-blue-200" />
+                <span className="text-xl md:text-3xl font-extrabold">{stat.value}</span>
               </div>
-              <span className="text-blue-200 text-sm">{stat.label}</span>
+              <span className="text-blue-200 text-xs md:text-sm">{stat.label}</span>
             </div>
           ))}
         </AnimatedSection>
+
+        {/* Floating AI Match badge */}
+        <div
+          className="absolute top-28 right-4 md:right-12 lg:right-20 hidden md:flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/20 rounded-xl px-4 py-2.5 shadow-xl"
+          style={{ animation: 'floatSlow 4s ease-in-out infinite' }}
+        >
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center shadow-lg" style={{ animation: 'badge-pulse 2s ease-in-out infinite' }}>
+            <Brain className="w-4 h-4 text-white" />
+          </div>
+          <div>
+            <p className="text-xs text-blue-200">AI Match Score</p>
+            <p className="text-sm font-bold">98% Relevance</p>
+          </div>
+        </div>
+
+        {/* Floating Resume Score badge */}
+        <div
+          className="absolute bottom-32 left-4 md:left-12 lg:left-20 hidden lg:flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/20 rounded-xl px-4 py-2.5 shadow-xl"
+          style={{ animation: 'floatSlow 5s ease-in-out infinite', animationDelay: '1s' }}
+        >
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center shadow-lg" style={{ animation: 'badge-pulse 2.5s ease-in-out infinite' }}>
+            <BadgeCheck className="w-4 h-4 text-white" />
+          </div>
+          <div>
+            <p className="text-xs text-blue-200">Resume Score</p>
+            <p className="text-sm font-bold">Excellent</p>
+          </div>
+        </div>
       </div>
 
       {/* Wave divider */}
-      <div className="absolute bottom-0 left-0 right-0">
+      <div className="absolute bottom-0 left-0 right-0 z-10">
         <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
           <path d="M0 40L48 36C96 32 192 24 288 28C384 32 480 48 576 52C672 56 768 48 864 40C960 32 1056 24 1152 28C1248 32 1344 48 1392 56L1440 64V80H1392C1344 80 1248 80 1152 80C1056 80 960 80 864 80C768 80 672 80 576 80C480 80 384 80 288 80C192 80 96 80 48 80H0V40Z" fill="#f9fafb" />
         </svg>
@@ -291,32 +506,48 @@ function HeroSection() {
   );
 }
 
-/* ───────────────────── Trusted Companies Marquee ───────────────────── */
-function TrustedCompanies() {
+/* ═══════════════════════════════════════════════════════════════════
+   INFINITE SCROLLING COMPANY MARQUEE
+   ═══════════════════════════════════════════════════════════════════ */
+
+function TrustedCompaniesMarquee() {
+  const doubled = [...TRUSTED_COMPANIES, ...TRUSTED_COMPANIES];
+
   return (
-    <AnimatedSection className="py-10 border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p className="text-center text-sm text-gray-400 font-medium mb-6 uppercase tracking-wider">
-          Trusted by leading companies worldwide
-        </p>
-        <div className="flex items-center justify-center flex-wrap gap-8 md:gap-12">
-          {TRUSTED_COMPANIES.map((company) => (
-            <span key={company} className="text-xl md:text-2xl font-bold text-gray-300 hover:text-gray-400 transition-colors cursor-default select-none">
+    <section className="py-10 bg-gray-50 border-b border-gray-100 overflow-hidden">
+      <p className="text-center text-sm text-gray-400 font-medium mb-6 uppercase tracking-wider">
+        Trusted by leading companies worldwide
+      </p>
+      <div className="relative">
+        {/* Fade edges */}
+        <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-gray-50 to-transparent z-10 pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-gray-50 to-transparent z-10 pointer-events-none" />
+
+        <div className="flex whitespace-nowrap" style={{ animation: 'marquee 30s linear infinite' }}>
+          {doubled.map((company, i) => (
+            <span
+              key={`${company}-${i}`}
+              className="inline-flex items-center gap-3 mx-8 text-xl md:text-2xl font-bold text-gray-300 hover:text-indigo-400 transition-colors duration-300 cursor-default select-none"
+            >
+              <Building2 className="w-5 h-5 opacity-40" />
               {company}
             </span>
           ))}
         </div>
       </div>
-    </AnimatedSection>
+    </section>
   );
 }
 
-/* ───────────────────── Job Categories ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   JOB CATEGORIES — Glassmorphism cards
+   ═══════════════════════════════════════════════════════════════════ */
+
 function JobCategoriesSection() {
   return (
     <section className="py-16 md:py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection className="text-center mb-12">
+        <AnimatedSection animation="fade-up" className="text-center mb-12">
           <span className="inline-flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-2">
             <Sparkles className="w-4 h-4" /> EXPLORE OPPORTUNITIES
           </span>
@@ -330,13 +561,13 @@ function JobCategoriesSection() {
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           {JOB_CATEGORIES.map((cat, i) => (
-            <AnimatedSection key={cat.name} delay={i * 80}>
+            <AnimatedSection key={cat.name} delay={i * 80} animation="zoom-in">
               <Link
                 to={`/jobs?q=${cat.name}`}
-                className="group block bg-white rounded-2xl p-5 border border-gray-100 hover:border-transparent hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 text-center"
+                className="group block bg-white/60 backdrop-blur-md border border-white/40 rounded-2xl p-5 hover:bg-white/80 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-100/50 hover:-translate-y-1 transition-all duration-300 text-center"
               >
                 <div className={`w-14 h-14 rounded-2xl ${cat.bg} flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300`}>
-                  <cat.icon className={`w-7 h-7 bg-gradient-to-br ${cat.color} bg-clip-text`} style={{ color: 'inherit' }} />
+                  <cat.icon className={`w-7 h-7 ${cat.accent}`} />
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-1 text-sm">{cat.name}</h3>
                 <span className="text-xs text-gray-400">{cat.count} jobs</span>
@@ -349,7 +580,10 @@ function JobCategoriesSection() {
   );
 }
 
-/* ───────────────────── Featured Jobs Section ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   FEATURED JOBS SECTION
+   ═══════════════════════════════════════════════════════════════════ */
+
 function FeaturedJobsSection() {
   const [featuredJobs, setFeaturedJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -364,7 +598,7 @@ function FeaturedJobsSection() {
   return (
     <section className="py-16 md:py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection className="flex items-end justify-between mb-10">
+        <AnimatedSection animation="fade-up" className="flex items-end justify-between mb-10">
           <div>
             <span className="inline-flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-2">
               <Zap className="w-4 h-4" /> FEATURED OPENINGS
@@ -389,12 +623,12 @@ function FeaturedJobsSection() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {featuredJobs.map((job, i) => (
-              <AnimatedSection key={job.id} delay={i * 80}>
+              <AnimatedSection key={job.id} delay={i * 80} animation="fade-up">
                 <Link to={`/jobs/${job.id}`} className="group block h-full">
-                  <div className="h-full bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-xl hover:shadow-indigo-100/30 hover:border-indigo-100 transition-all duration-300">
+                  <div className="h-full bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-xl hover:shadow-indigo-100/30 hover:border-indigo-100 hover:-translate-y-1 transition-all duration-300">
                     {/* Top row: company + bookmark */}
                     <div className="flex items-start justify-between mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-100 to-blue-100 flex items-center justify-center text-indigo-700 font-bold text-sm">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-100 to-blue-100 flex items-center justify-center text-indigo-700 font-bold text-sm group-hover:scale-105 transition-transform">
                         {(job.company_name || 'C').slice(0, 2).toUpperCase()}
                       </div>
                       <div className="flex items-center gap-1">
@@ -474,12 +708,89 @@ function FeaturedJobsSection() {
   );
 }
 
-/* ───────────────────── Trending Skills ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   SALARY INSIGHTS PREVIEW — CSS bar charts
+   ═══════════════════════════════════════════════════════════════════ */
+
+function SalaryInsightsSection() {
+  const maxSalary = 200; // Scale: 0-200K
+
+  return (
+    <section className="py-16 md:py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection animation="fade-up" className="text-center mb-12">
+          <span className="inline-flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-2">
+            <CircleDollarSign className="w-4 h-4" /> SALARY INSIGHTS
+          </span>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-3">
+            Know Your Worth
+          </h2>
+          <p className="text-gray-500 max-w-xl mx-auto">
+            Explore salary ranges for popular roles. Make informed career decisions with real market data.
+          </p>
+        </AnimatedSection>
+
+        <div className="max-w-3xl mx-auto">
+          {SALARY_INSIGHTS.map((item, i) => (
+            <AnimatedSection key={item.role} delay={i * 100} animation="fade-left">
+              <div className="group mb-6 bg-gray-50/80 backdrop-blur-sm rounded-xl p-4 md:p-5 hover:bg-white hover:shadow-lg hover:shadow-indigo-50 transition-all duration-300 border border-gray-100">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-semibold text-gray-900 text-sm md:text-base">{item.role}</h3>
+                  <div className="flex items-center gap-2 text-xs md:text-sm">
+                    <span className="text-gray-400">${item.min}K</span>
+                    <span className="text-gray-300">—</span>
+                    <span className="font-bold text-gray-900">${item.max}K</span>
+                  </div>
+                </div>
+                {/* Salary bar */}
+                <div className="relative h-3 bg-gray-200 rounded-full overflow-hidden">
+                  <div
+                    className={`absolute top-0 left-0 h-full bg-gradient-to-r ${item.color} rounded-full transition-all duration-700 group-hover:opacity-90`}
+                    style={{
+                      width: `${(item.max / maxSalary) * 100}%`,
+                      marginLeft: `${(item.min / maxSalary) * 100}%`,
+                    }}
+                  />
+                  {/* Median marker */}
+                  <div
+                    className="absolute top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-full shadow-md border border-gray-200 z-10"
+                    style={{ left: `${(item.median / maxSalary) * 100}%` }}
+                    title={`Median: $${item.median}K`}
+                  />
+                </div>
+                <div className="flex items-center justify-between mt-2">
+                  <span className="text-xs text-gray-400">0K</span>
+                  <span className="text-xs text-indigo-600 font-medium">Median: ${item.median}K</span>
+                  <span className="text-xs text-gray-400">200K+</span>
+                </div>
+              </div>
+            </AnimatedSection>
+          ))}
+        </div>
+
+        <AnimatedSection animation="fade-up" delay={600} className="text-center mt-8">
+          <Link
+            to="/salary-insights"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-50 text-indigo-700 rounded-xl font-semibold hover:bg-indigo-100 transition-all duration-300 hover:-translate-y-0.5 group"
+          >
+            Explore Full Salary Data
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
+        </AnimatedSection>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TRENDING SKILLS
+   ═══════════════════════════════════════════════════════════════════ */
+
 function TrendingSkillsSection() {
   return (
     <section className="py-16 md:py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection className="text-center mb-10">
+        <AnimatedSection animation="fade-up" className="text-center mb-10">
           <span className="inline-flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-2">
             <TrendingUp className="w-4 h-4" /> TRENDING NOW
           </span>
@@ -493,7 +804,7 @@ function TrendingSkillsSection() {
 
         <div className="flex flex-wrap justify-center gap-3">
           {TRENDING_SKILLS.map((skill, i) => (
-            <AnimatedSection key={skill.name} delay={i * 60}>
+            <AnimatedSection key={skill.name} delay={i * 60} animation="zoom-in">
               <Link
                 to={`/jobs?q=${skill.name}`}
                 className={`group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border font-medium transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 ${skill.color}`}
@@ -510,16 +821,18 @@ function TrendingSkillsSection() {
   );
 }
 
-/* ───────────────────── How It Works ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   HOW IT WORKS — with flip-up animation
+   ═══════════════════════════════════════════════════════════════════ */
+
 function HowItWorksSection() {
   const [activeTab, setActiveTab] = useState('seeker');
-
   const steps = activeTab === 'seeker' ? HOW_IT_WORKS_SEEKER : HOW_IT_WORKS_EMPLOYER;
 
   return (
     <section className="py-16 md:py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection className="text-center mb-10">
+        <AnimatedSection animation="fade-up" className="text-center mb-10">
           <span className="inline-flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-2">
             <Rocket className="w-4 h-4" /> SIMPLE PROCESS
           </span>
@@ -532,7 +845,7 @@ function HowItWorksSection() {
         </AnimatedSection>
 
         {/* Tabs */}
-        <AnimatedSection delay={100} className="flex justify-center mb-12">
+        <AnimatedSection delay={100} animation="zoom-in" className="flex justify-center mb-12">
           <div className="inline-flex bg-gray-100 rounded-xl p-1">
             <button
               onClick={() => setActiveTab('seeker')}
@@ -559,7 +872,7 @@ function HowItWorksSection() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {steps.map((step, i) => (
-            <AnimatedSection key={step.step} delay={i * 150}>
+            <AnimatedSection key={step.step} delay={i * 150} animation="flip-up">
               <div className="relative text-center group">
                 {/* Connector line */}
                 {i < steps.length - 1 && (
@@ -582,7 +895,122 @@ function HowItWorksSection() {
   );
 }
 
-/* ───────────────────── Testimonials ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   COMPANY REVIEWS PREVIEW — Glassmorphism + star ratings
+   ═══════════════════════════════════════════════════════════════════ */
+
+function CompanyReviewsSection() {
+  return (
+    <section className="py-16 md:py-20 bg-gradient-to-br from-indigo-50 via-purple-50/50 to-blue-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection animation="fade-up" className="text-center mb-12">
+          <span className="inline-flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-2">
+            <MessageSquare className="w-4 h-4" /> COMPANY REVIEWS
+          </span>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-3">
+            What Employees Say
+          </h2>
+          <p className="text-gray-500 max-w-xl mx-auto">
+            Real reviews from real employees. Research companies before you apply.
+          </p>
+        </AnimatedSection>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {COMPANY_REVIEWS.map((review, i) => (
+            <AnimatedSection key={review.company} delay={i * 120} animation="fade-up">
+              <div className="group bg-white/50 backdrop-blur-lg border border-white/60 rounded-2xl p-6 hover:bg-white/70 hover:shadow-xl hover:shadow-indigo-100/40 hover:-translate-y-1 transition-all duration-300 h-full">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={`w-11 h-11 rounded-xl ${review.logoColor} flex items-center justify-center font-bold text-sm`}>
+                    {review.logo}
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900 text-sm">{review.company}</h3>
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: Math.floor(review.rating) }).map((_, j) => (
+                        <Star key={j} className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+                      ))}
+                      {review.rating % 1 !== 0 && (
+                        <Star className="w-3.5 h-3.5 fill-yellow-400/50 text-yellow-400" />
+                      )}
+                      <span className="text-xs text-gray-500 ml-1">{review.rating}</span>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-gray-600 text-sm leading-relaxed mb-4">{review.snippet}</p>
+                <div className="flex items-center gap-2 text-xs text-gray-400">
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>{review.reviews} reviews</span>
+                </div>
+              </div>
+            </AnimatedSection>
+          ))}
+        </div>
+
+        <AnimatedSection animation="fade-up" delay={400} className="text-center mt-8">
+          <Link
+            to="/companies"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-white/70 backdrop-blur-sm border border-indigo-100 text-indigo-700 rounded-xl font-semibold hover:bg-white hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 group"
+          >
+            View All Company Reviews
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
+        </AnimatedSection>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   WHY CHOOSE US — Glassmorphism feature cards
+   ═══════════════════════════════════════════════════════════════════ */
+
+function WhyChooseUsSection() {
+  const features = [
+    { icon: Shield, title: 'Verified Employers', desc: 'Every company on our platform is vetted to ensure legitimate, high-quality job opportunities.' },
+    { icon: Zap, title: 'Smart Matching', desc: 'Our AI-powered algorithm matches your skills and preferences with the most relevant opportunities.' },
+    { icon: Target, title: 'Personalized Alerts', desc: 'Set up custom job alerts and never miss an opportunity that fits your career goals.' },
+    { icon: Globe, title: 'Remote-First Options', desc: 'Find remote and hybrid positions from companies around the world, with location filters.' },
+    { icon: BarChart3, title: 'Salary Insights', desc: 'Access real-time salary data and comparisons to negotiate better compensation packages.' },
+    { icon: Award, title: 'Career Resources', desc: 'Free resume reviews, interview prep guides, and career advice from industry experts.' },
+  ];
+
+  return (
+    <section className="py-16 md:py-20 bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection animation="fade-up" className="text-center mb-12">
+          <span className="inline-flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-2">
+            <CheckCircle2 className="w-4 h-4" /> WHY JOBPORTAL
+          </span>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-3">
+            Why Choose JobPortal?
+          </h2>
+          <p className="text-gray-500 max-w-xl mx-auto">
+            We go beyond job listings. JobPortal is your complete career partner with tools and insights to accelerate your growth.
+          </p>
+        </AnimatedSection>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {features.map((feature, i) => (
+            <AnimatedSection key={feature.title} delay={i * 80} animation={i % 2 === 0 ? 'fade-left' : 'fade-right'}>
+              <div className="bg-white/60 backdrop-blur-md border border-white/50 rounded-2xl p-6 hover:bg-white/80 hover:shadow-lg hover:shadow-indigo-50 hover:-translate-y-1 transition-all duration-300 group h-full">
+                <div className="w-12 h-12 rounded-xl bg-indigo-50 group-hover:bg-indigo-100 flex items-center justify-center mb-4 transition-colors">
+                  <feature.icon className="w-6 h-6 text-indigo-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 mb-2">{feature.title}</h3>
+                <p className="text-gray-500 text-sm leading-relaxed">{feature.desc}</p>
+              </div>
+            </AnimatedSection>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TESTIMONIALS — Glassmorphism
+   ═══════════════════════════════════════════════════════════════════ */
+
 function TestimonialsSection() {
   const [current, setCurrent] = useState(0);
   const timerRef = useRef(null);
@@ -608,9 +1036,9 @@ function TestimonialsSection() {
   const next = () => goTo((current + 1) % TESTIMONIALS.length);
 
   return (
-    <section className="py-16 md:py-20 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+    <section className="py-16 md:py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection className="text-center mb-12">
+        <AnimatedSection animation="fade-up" className="text-center mb-12">
           <span className="inline-flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-2">
             <Star className="w-4 h-4" /> TESTIMONIALS
           </span>
@@ -622,8 +1050,8 @@ function TestimonialsSection() {
           </p>
         </AnimatedSection>
 
-        <AnimatedSection delay={100} className="max-w-3xl mx-auto relative">
-          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-xl shadow-indigo-100/30 border border-gray-100">
+        <AnimatedSection delay={100} animation="zoom-in" className="max-w-3xl mx-auto relative">
+          <div className="bg-white/60 backdrop-blur-xl border border-white/50 rounded-3xl p-8 md:p-10 shadow-xl shadow-indigo-100/20">
             {/* Quote mark */}
             <div className="absolute -top-4 left-8 text-6xl text-indigo-100 font-serif leading-none select-none">&ldquo;</div>
 
@@ -679,19 +1107,22 @@ function TestimonialsSection() {
   );
 }
 
-/* ───────────────────── CTA Section ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   CTA SECTION — Dual cards
+   ═══════════════════════════════════════════════════════════════════ */
+
 function CTASection() {
   return (
-    <section className="py-16 md:py-20 bg-white">
+    <section className="py-16 md:py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid md:grid-cols-2 gap-6">
           {/* Job Seeker CTA */}
-          <AnimatedSection>
-            <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 to-blue-700 rounded-3xl p-8 md:p-10 text-white">
+          <AnimatedSection animation="fade-left">
+            <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 to-blue-700 rounded-3xl p-8 md:p-10 text-white hover:shadow-2xl hover:shadow-indigo-200/40 transition-all duration-300 hover:-translate-y-1">
               <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full" />
               <div className="absolute -right-4 bottom-4 w-20 h-20 bg-white/5 rounded-full" />
               <div className="relative z-10">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-4">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-4">
                   <Heart className="w-6 h-6" />
                 </div>
                 <h2 className="text-2xl md:text-3xl font-extrabold mb-3">Looking for a job?</h2>
@@ -702,7 +1133,7 @@ function CTASection() {
                   <Link to="/register" className="inline-flex items-center gap-2 px-6 py-3 bg-white text-indigo-700 rounded-xl font-semibold hover:bg-blue-50 transition-colors shadow-lg">
                     Get Started Free <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <Link to="/jobs" className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 text-white rounded-xl font-medium hover:bg-white/20 transition-colors border border-white/20">
+                  <Link to="/jobs" className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur-sm text-white rounded-xl font-medium hover:bg-white/20 transition-colors border border-white/20">
                     <Search className="w-4 h-4" /> Browse Jobs
                   </Link>
                 </div>
@@ -711,12 +1142,12 @@ function CTASection() {
           </AnimatedSection>
 
           {/* Employer CTA */}
-          <AnimatedSection delay={100}>
-            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl p-8 md:p-10 text-white">
+          <AnimatedSection animation="fade-right" delay={100}>
+            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl p-8 md:p-10 text-white hover:shadow-2xl hover:shadow-emerald-200/40 transition-all duration-300 hover:-translate-y-1">
               <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full" />
               <div className="absolute -right-4 bottom-4 w-20 h-20 bg-white/5 rounded-full" />
               <div className="relative z-10">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-4">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-4">
                   <Building2 className="w-6 h-6" />
                 </div>
                 <h2 className="text-2xl md:text-3xl font-extrabold mb-3">Hiring talent?</h2>
@@ -727,7 +1158,7 @@ function CTASection() {
                   <Link to="/register" className="inline-flex items-center gap-2 px-6 py-3 bg-white text-emerald-700 rounded-xl font-semibold hover:bg-emerald-50 transition-colors shadow-lg">
                     Post a Job <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <Link to="/companies" className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 text-white rounded-xl font-medium hover:bg-white/20 transition-colors border border-white/20">
+                  <Link to="/companies" className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur-sm text-white rounded-xl font-medium hover:bg-white/20 transition-colors border border-white/20">
                     <Globe className="w-4 h-4" /> Explore Companies
                   </Link>
                 </div>
@@ -740,57 +1171,112 @@ function CTASection() {
   );
 }
 
-/* ───────────────────── Why Choose Us ───────────────────── */
-function WhyChooseUsSection() {
-  const features = [
-    { icon: Shield, title: 'Verified Employers', desc: 'Every company on our platform is vetted to ensure legitimate, high-quality job opportunities.' },
-    { icon: Zap, title: 'Smart Matching', desc: 'Our AI-powered algorithm matches your skills and preferences with the most relevant opportunities.' },
-    { icon: Target, title: 'Personalized Alerts', desc: 'Set up custom job alerts and never miss an opportunity that fits your career goals.' },
-    { icon: Globe, title: 'Remote-First Options', desc: 'Find remote and hybrid positions from companies around the world, with location filters.' },
-    { icon: BarChart3, title: 'Salary Insights', desc: 'Access real-time salary data and comparisons to negotiate better compensation packages.' },
-    { icon: Award, title: 'Career Resources', desc: 'Free resume reviews, interview prep guides, and career advice from industry experts.' },
-  ];
+/* ═══════════════════════════════════════════════════════════════════
+   NEWSLETTER SIGNUP SECTION
+   ═══════════════════════════════════════════════════════════════════ */
+
+function NewsletterSection() {
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState('idle'); // idle | loading | success | error
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!email) return;
+    setStatus('loading');
+    try {
+      await newsletterAPI.subscribe(email);
+      setStatus('success');
+      setEmail('');
+    } catch {
+      setStatus('error');
+    }
+    setTimeout(() => setStatus('idle'), 4000);
+  };
 
   return (
-    <section className="py-16 md:py-20 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection className="text-center mb-12">
-          <span className="inline-flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-2">
-            <CheckCircle2 className="w-4 h-4" /> WHY JOBPORTAL
-          </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-3">
-            Why Choose JobPortal?
+    <section className="py-16 md:py-20 bg-gradient-to-br from-indigo-600 via-blue-700 to-purple-800 text-white relative overflow-hidden">
+      {/* Decorative */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-20 -left-20 w-80 h-80 bg-white/5 rounded-full blur-2xl" />
+        <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-purple-400/10 rounded-full blur-2xl" />
+      </div>
+
+      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <AnimatedSection animation="fade-up">
+          <div className="w-14 h-14 bg-white/15 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <Mail className="w-7 h-7 text-blue-200" />
+          </div>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-3">
+            Stay Ahead of the Curve
           </h2>
-          <p className="text-gray-500 max-w-xl mx-auto">
-            We go beyond job listings. JobPortal is your complete career partner with tools and insights to accelerate your growth.
+          <p className="text-blue-100 mb-8 max-w-lg mx-auto">
+            Get weekly job alerts, career tips, and industry insights delivered straight to your inbox. No spam, unsubscribe anytime.
+          </p>
+
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+            <div className="flex-1 relative">
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address"
+                required
+                className="w-full pl-12 pr-4 py-3.5 bg-white/95 text-gray-900 rounded-xl outline-none focus:ring-2 focus:ring-indigo-300 transition-all placeholder-gray-400"
+              />
+            </div>
+            <RippleButton
+              type="submit"
+              disabled={status === 'loading'}
+              className="px-6 py-3.5 bg-white text-indigo-700 rounded-xl font-semibold hover:bg-indigo-50 transition-all shadow-lg disabled:opacity-60 flex items-center justify-center gap-2"
+            >
+              {status === 'loading' ? (
+                <span className="w-5 h-5 border-2 border-indigo-700/30 border-t-indigo-700 rounded-full animate-spin" />
+              ) : (
+                <>
+                  <Send className="w-4 h-4" />
+                  Subscribe
+                </>
+              )}
+            </RippleButton>
+          </form>
+
+          {status === 'success' && (
+            <p className="mt-4 text-green-300 font-medium flex items-center justify-center gap-2">
+              <CheckCircle2 className="w-4 h-4" /> You&apos;re subscribed! Check your inbox for confirmation.
+            </p>
+          )}
+          {status === 'error' && (
+            <p className="mt-4 text-red-300 font-medium flex items-center justify-center gap-2">
+              Something went wrong. Please try again.
+            </p>
+          )}
+
+          <p className="mt-4 text-blue-200/60 text-xs">
+            By subscribing, you agree to our Privacy Policy. We respect your inbox.
           </p>
         </AnimatedSection>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((feature, i) => (
-            <AnimatedSection key={feature.title} delay={i * 80}>
-              <div className="bg-white rounded-2xl p-6 border border-gray-100 hover:shadow-lg hover:shadow-indigo-50 transition-all duration-300 group h-full">
-                <div className="w-12 h-12 rounded-xl bg-indigo-50 group-hover:bg-indigo-100 flex items-center justify-center mb-4 transition-colors">
-                  <feature.icon className="w-6 h-6 text-indigo-600" />
-                </div>
-                <h3 className="font-bold text-gray-900 mb-2">{feature.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{feature.desc}</p>
-              </div>
-            </AnimatedSection>
-          ))}
-        </div>
       </div>
     </section>
   );
 }
 
-/* ───────────────────── Final CTA Banner ───────────────────── */
+/* ═══════════════════════════════════════════════════════════════════
+   FINAL CTA BANNER
+   ═══════════════════════════════════════════════════════════════════ */
+
 function FinalCTA() {
   return (
-    <AnimatedSection>
-      <section className="py-16 md:py-20">
+    <AnimatedSection animation="zoom-in">
+      <section className="py-16 md:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 rounded-3xl p-10 md:p-16 text-center text-white">
+          <div className="relative overflow-hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 rounded-3xl p-10 md:p-16 text-center text-white hover:shadow-2xl hover:shadow-indigo-200/30 transition-shadow duration-500">
+            {/* Shimmer overlay */}
+            <div className="absolute inset-0 opacity-20" style={{
+              backgroundImage: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%)',
+              backgroundSize: '200% 100%',
+              animation: 'shimmer 3s ease-in-out infinite',
+            }} />
             <div className="absolute inset-0 overflow-hidden">
               <div className="absolute -top-20 -left-20 w-60 h-60 bg-white/10 rounded-full blur-xl" />
               <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-white/5 rounded-full blur-xl" />
@@ -803,10 +1289,10 @@ function FinalCTA() {
                 Join 50,000+ professionals who trust JobPortal to connect them with the right opportunities. It&apos;s free to get started.
               </p>
               <div className="flex flex-wrap justify-center gap-4">
-                <Link to="/register" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-indigo-700 rounded-xl font-bold hover:bg-indigo-50 transition-colors shadow-xl text-lg">
+                <Link to="/register" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-indigo-700 rounded-xl font-bold hover:bg-indigo-50 transition-colors shadow-xl text-lg hover:-translate-y-0.5 transition-all">
                   Create Free Account <ArrowRight className="w-5 h-5" />
                 </Link>
-                <Link to="/jobs" className="inline-flex items-center gap-2 px-8 py-4 bg-white/10 text-white rounded-xl font-semibold hover:bg-white/20 transition-colors border border-white/20 text-lg">
+                <Link to="/jobs" className="inline-flex items-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-sm text-white rounded-xl font-semibold hover:bg-white/20 transition-colors border border-white/20 text-lg">
                   <Search className="w-5 h-5" /> Explore Jobs
                 </Link>
               </div>
@@ -818,19 +1304,25 @@ function FinalCTA() {
   );
 }
 
-/* ═══════════════════ MAIN HOME PAGE ═══════════════════ */
+/* ═══════════════════════════════════════════════════════════════════
+   HOME PAGE — Main export
+   ═══════════════════════════════════════════════════════════════════ */
+
 export default function HomePage() {
   return (
-    <div>
+    <div className="overflow-x-hidden">
       <HeroSection />
-      <TrustedCompanies />
+      <TrustedCompaniesMarquee />
       <JobCategoriesSection />
       <FeaturedJobsSection />
+      <SalaryInsightsSection />
       <TrendingSkillsSection />
       <HowItWorksSection />
+      <CompanyReviewsSection />
       <WhyChooseUsSection />
       <TestimonialsSection />
       <CTASection />
+      <NewsletterSection />
       <FinalCTA />
     </div>
   );

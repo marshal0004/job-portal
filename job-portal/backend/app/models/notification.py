@@ -13,5 +13,6 @@ class Notification(SQLModel, table=True):
     body: Optional[str] = Field(default=None)
     link: Optional[str] = Field(default=None, max_length=500)
     is_read: bool = Field(default=False)
+    category: Optional[str] = Field(default=None, max_length=50)  # application, job_alert, system, marketing
     created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
     read_at: Optional[datetime] = Field(default=None)

@@ -6,6 +6,12 @@ from app.models.saved_job import SavedJob
 from app.models.notification import Notification
 from app.models.job_alert import JobAlert
 from app.models.token import RefreshToken, EmailVerificationToken, PasswordResetToken
+from app.models.company_review import CompanyReview
+from app.models.interview_review import InterviewReview
+from app.models.review_vote import ReviewVote
+from app.models.career_path import CareerPath
+from app.models.audit_log import AuditLog
+from app.models.newsletter_subscriber import NewsletterSubscriber
 
 __all__ = [
     "User", "UserRole",
@@ -16,4 +22,10 @@ __all__ = [
     "Notification",
     "JobAlert",
     "RefreshToken", "EmailVerificationToken", "PasswordResetToken",
+    "CompanyReview",
+    "InterviewReview",
+    "ReviewVote",
+    "CareerPath",
+    "AuditLog",
+    "NewsletterSubscriber",
 ]

@@ -1,3 +1,5 @@
+import os
+import time
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -7,10 +9,16 @@ from app.core.exceptions import setup_exception_handlers
 from app.api.v1.router import api_router
 from app.db.session import engine
 from sqlmodel import SQLModel
-import os
+from sqlalchemy import select, func, text
+
+
+# Track startup time
+_start_time = None
 
 
 def create_app() -> FastAPI:
+    global _start_time
+
     app = FastAPI(
         title=settings.APP_NAME,
         version="1.0.0",
@@ -46,9 +54,48 @@ def create_app() -> FastAPI:
     async def health():
         return {"status": "ok"}
 
+    @app.get("/health/detailed")
+    async def health_detailed():
+        """Detailed platform health check."""
+        from app.db.session import get_db, async_session
+        from app.models.user import User
+        from app.models.job import Job
+        from app.models.application import Application
+
+        db_status = "healthy"
+        db_info = {}
+        try:
+            async with async_session() as session:
+                total_users = await session.scalar(select(func.count()).select_from(User)) or 0
+                total_jobs = await session.scalar(select(func.count()).select_from(Job)) or 0
+                total_applications = await session.scalar(select(func.count()).select_from(Application)) or 0
+                db_info = {
+                    "total_users": total_users,
+                    "total_jobs": total_jobs,
+                    "total_applications": total_applications,
+                }
+        except Exception as e:
+            db_status = "unhealthy"
+            db_info = {"error": str(e)}
+
+        uptime = None
+        if _start_time:
+            uptime = round(time.time() - _start_time, 1)
+
+        return {
+            "status": db_status,
+            "database": db_status,
+            "db_info": db_info,
+            "uptime_seconds": uptime,
+            "version": "1.0.0",
+        }
+
     # Startup: create tables + upload directories
     @app.on_event("startup")
     async def startup():
+        global _start_time
+        _start_time = time.time()
+
         async with engine.begin() as conn:
             await conn.run_sync(SQLModel.metadata.create_all)
         # Ensure upload directories exist

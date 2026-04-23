@@ -9,6 +9,8 @@ const getJob = (id) => client.get(`/admin/jobs/${id}`);
 const updateJobStatus = (id, status) => client.patch(`/admin/jobs/${id}/status`, { status });
 const deleteJob = (id) => client.delete(`/admin/jobs/${id}`);
 const getStats = () => client.get('/admin/stats');
+const getAnalytics = () => client.get('/admin/analytics');
+const getAuditLogs = (params) => client.get('/audit/logs', { params });
 
 export const adminAPI = {
   getDashboard,
@@ -20,6 +22,8 @@ export const adminAPI = {
   updateJobStatus,
   deleteJob,
   getStats,
+  getAnalytics,
+  getAuditLogs,
 };
 
 export {
@@ -32,4 +36,6 @@ export {
   updateJobStatus,
   deleteJob,
   getStats,
+  getAnalytics,
+  getAuditLogs,
 };
