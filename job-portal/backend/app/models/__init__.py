@@ -12,6 +12,15 @@ from app.models.review_vote import ReviewVote
 from app.models.career_path import CareerPath
 from app.models.audit_log import AuditLog
 from app.models.newsletter_subscriber import NewsletterSubscriber
+from app.models.post import Post, PostLike, PostComment, PostType
+from app.models.connection import Connection, ConnectionStatus
+from app.models.message import Conversation, Message
+from app.models.profile_view import ProfileView
+from app.models.endorsement import SkillEndorsement
+from app.models.article import Article, ArticleLike
+from app.models.group import Group, GroupMember, GroupPost, GroupRole
+from app.models.resume import Resume
+from app.models.assessment import Assessment, SkillAssessmentAttempt, AttemptStatus, SkillBadge
 
 __all__ = [
     "User", "UserRole",
@@ -28,4 +37,13 @@ __all__ = [
     "CareerPath",
     "AuditLog",
     "NewsletterSubscriber",
+    "Post", "PostLike", "PostComment", "PostType",
+    "Connection", "ConnectionStatus",
+    "Conversation", "Message",
+    "ProfileView",
+    "SkillEndorsement",
+    "Article", "ArticleLike",
+    "Group", "GroupMember", "GroupPost", "GroupRole",
+    "Resume",
+    "Assessment", "SkillAssessmentAttempt", "AttemptStatus", "SkillBadge",
 ]

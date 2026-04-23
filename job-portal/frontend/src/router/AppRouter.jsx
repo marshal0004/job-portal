@@ -21,6 +21,7 @@ import SalaryInsightsPage from '../pages/public/SalaryInsightsPage';
 import CompanyReviewsPage from '../pages/public/CompanyReviewsPage';
 import InterviewReviewsPage from '../pages/public/InterviewReviewsPage';
 import CareerPathsPage from '../pages/public/CareerPathsPage';
+import FeedPage from '../pages/public/FeedPage';
 
 // Seeker
 import SeekerDashboard from '../pages/seeker/DashboardPage';
@@ -31,6 +32,22 @@ import AlertsPage from '../pages/seeker/AlertsPage';
 import NotificationsPage from '../pages/seeker/NotificationsPage';
 import ResumeScorePage from '../pages/seeker/ResumeScorePage';
 import SkillGapPage from '../pages/seeker/SkillGapPage';
+import ResumeBuilderPage from '../pages/seeker/ResumeBuilderPage';
+import SkillAssessmentsPage from '../pages/seeker/SkillAssessmentsPage';
+import MessagesPage from '../pages/seeker/MessagesPage';
+
+// Public (additional)
+import NetworkPage from '../pages/public/NetworkPage';
+import ArticlesPage from '../pages/public/ArticlesPage';
+import ArticleDetailPage from '../pages/public/ArticleDetailPage';
+import GroupsPage from '../pages/public/GroupsPage';
+import GroupDetailPage from '../pages/public/GroupDetailPage';
+import UserProfilePage from '../pages/public/UserProfilePage';
+
+// Seeker (additional)
+import WriteArticlePage from '../pages/seeker/WriteArticlePage';
+import ProfileViewPage from '../pages/seeker/ProfileViewPage';
+import AIMatchingPage from '../pages/seeker/AIMatchingPage';
 
 // Employer
 import EmployerDashboard from '../pages/employer/DashboardPage';
@@ -63,6 +80,15 @@ export default function AppRouter() {
             <Route path="/reviews" element={<CompanyReviewsPage />} />
             <Route path="/interview-reviews" element={<InterviewReviewsPage />} />
             <Route path="/career-paths" element={<CareerPathsPage />} />
+            <Route path="/network" element={<NetworkPage />} />
+            <Route path="/feed" element={<FeedPage />} />
+            <Route path="/articles" element={<ArticlesPage />} />
+            <Route path="/articles/:article_id" element={<ArticleDetailPage />} />
+            <Route path="/articles/write" element={<ProtectedRoute role="JOB_SEEKER"><WriteArticlePage /></ProtectedRoute>} />
+            <Route path="/articles/:article_id/edit" element={<ProtectedRoute role="JOB_SEEKER"><WriteArticlePage /></ProtectedRoute>} />
+            <Route path="/groups" element={<GroupsPage />} />
+            <Route path="/groups/:group_id" element={<GroupDetailPage />} />
+            <Route path="/profile/:user_id" element={<UserProfilePage />} />
 
             {/* Auth */}
             <Route path="/login" element={<LoginPage />} />
@@ -80,6 +106,12 @@ export default function AppRouter() {
             <Route path="/seeker/notifications" element={<ProtectedRoute role="JOB_SEEKER"><NotificationsPage /></ProtectedRoute>} />
             <Route path="/seeker/resume-score" element={<ProtectedRoute role="JOB_SEEKER"><ResumeScorePage /></ProtectedRoute>} />
             <Route path="/seeker/skill-gap" element={<ProtectedRoute role="JOB_SEEKER"><SkillGapPage /></ProtectedRoute>} />
+            <Route path="/seeker/resume-builder" element={<ProtectedRoute role="JOB_SEEKER"><ResumeBuilderPage /></ProtectedRoute>} />
+            <Route path="/seeker/assessments" element={<ProtectedRoute role="JOB_SEEKER"><SkillAssessmentsPage /></ProtectedRoute>} />
+            <Route path="/seeker/messages" element={<ProtectedRoute role="JOB_SEEKER"><MessagesPage /></ProtectedRoute>} />
+            <Route path="/seeker/network" element={<ProtectedRoute role="JOB_SEEKER"><NetworkPage /></ProtectedRoute>} />
+            <Route path="/seeker/profile-views" element={<ProtectedRoute role="JOB_SEEKER"><ProfileViewPage /></ProtectedRoute>} />
+            <Route path="/seeker/ai-matching" element={<ProtectedRoute role="JOB_SEEKER"><AIMatchingPage /></ProtectedRoute>} />
 
             {/* Employer */}
             <Route path="/employer/dashboard" element={<ProtectedRoute role="EMPLOYER"><EmployerDashboard /></ProtectedRoute>} />

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import useCurrentUser from '../../hooks/useCurrentUser';
-import { Briefcase, Bell, User, LogOut, Menu, X, Search, Shield, Building2, ChevronDown, DollarSign, Star } from 'lucide-react';
+import { Briefcase, Bell, User, LogOut, Menu, X, Search, Shield, Building2, ChevronDown, DollarSign, Star, Rss, Users, MessageSquare, FileText, Award, Brain, BookOpen, Layers } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { meAPI } from '../../api/me';
 import { authAPI } from '../../api/auth';
@@ -81,16 +81,24 @@ export default function Navbar() {
                 Job<span className="text-indigo-600">Portal</span>
               </span>
             </Link>
-            <div className="hidden md:flex items-center gap-1">
-              <Link to="/jobs" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex items-center gap-1.5 text-sm font-medium transition-colors">
-                <Search className="w-4 h-4" /> Find Jobs
+            <div className="hidden lg:flex items-center gap-0.5">
+              <Link to="/feed" className="px-2.5 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex flex-col items-center text-[10px] font-medium transition-colors">
+                <Rss className="w-5 h-5" /> Feed
               </Link>
-              <Link to="/companies" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg text-sm font-medium transition-colors">Companies</Link>
-              <Link to="/salary-insights" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex items-center gap-1.5 text-sm font-medium transition-colors">
-                <DollarSign className="w-4 h-4" /> Salary
+              <Link to="/network" className="px-2.5 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex flex-col items-center text-[10px] font-medium transition-colors">
+                <Users className="w-5 h-5" /> Network
               </Link>
-              <Link to="/reviews" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex items-center gap-1.5 text-sm font-medium transition-colors">
-                <Star className="w-4 h-4" /> Reviews
+              <Link to="/jobs" className="px-2.5 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex flex-col items-center text-[10px] font-medium transition-colors">
+                <Briefcase className="w-5 h-5" /> Jobs
+              </Link>
+              <Link to="/seeker/messages" className="px-2.5 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex flex-col items-center text-[10px] font-medium transition-colors">
+                <MessageSquare className="w-5 h-5" /> Messages
+              </Link>
+              <Link to="/articles" className="px-2.5 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex flex-col items-center text-[10px] font-medium transition-colors">
+                <BookOpen className="w-5 h-5" /> Articles
+              </Link>
+              <Link to="/groups" className="px-2.5 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex flex-col items-center text-[10px] font-medium transition-colors">
+                <Layers className="w-5 h-5" /> Groups
               </Link>
             </div>
           </div>
@@ -102,8 +110,15 @@ export default function Navbar() {
                 {/* Role-based nav links */}
                 {userRole === 'JOB_SEEKER' && (
                   <>
-                    <Link to="/seeker/saved" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg text-sm font-medium transition-colors">Saved</Link>
-                    <Link to="/seeker/applications" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg text-sm font-medium transition-colors">Applications</Link>
+                    <Link to="/seeker/ai-matching" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex items-center gap-1.5 text-sm font-medium transition-colors">
+                      <Brain className="w-4 h-4" /> AI Match
+                    </Link>
+                    <Link to="/seeker/resume-builder" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex items-center gap-1.5 text-sm font-medium transition-colors">
+                      <FileText className="w-4 h-4" /> Resume
+                    </Link>
+                    <Link to="/seeker/assessments" className="px-3 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex items-center gap-1.5 text-sm font-medium transition-colors">
+                      <Award className="w-4 h-4" /> Assess
+                    </Link>
                   </>
                 )}
                 {userRole === 'EMPLOYER' && (
@@ -160,6 +175,19 @@ export default function Navbar() {
                       <Link to={dashboardPath} onClick={() => setProfileOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                         <User className="w-4 h-4 text-gray-400" /> Dashboard
                       </Link>
+                      {userRole === 'JOB_SEEKER' && (
+                        <>
+                          <Link to="/seeker/profile" onClick={() => setProfileOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                            <User className="w-4 h-4 text-gray-400" /> View Profile
+                          </Link>
+                          <Link to="/seeker/profile-views" onClick={() => setProfileOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                            <Star className="w-4 h-4 text-gray-400" /> Who Viewed You
+                          </Link>
+                          <Link to="/seeker/saved" onClick={() => setProfileOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                            <Briefcase className="w-4 h-4 text-gray-400" /> Saved Jobs
+                          </Link>
+                        </>
+                      )}
                       <button onClick={() => { setProfileOpen(false); handleLogout(); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors">
                         <LogOut className="w-4 h-4" /> Log out
                       </button>
@@ -189,7 +217,11 @@ export default function Navbar() {
       {/* Mobile menu */}
       {mobileOpen && (
         <div className="md:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-1">
-          <Link to="/jobs" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Find Jobs</Link>
+          <Link to="/feed" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Feed</Link>
+          <Link to="/network" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Network</Link>
+          <Link to="/jobs" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Jobs</Link>
+          <Link to="/articles" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Articles</Link>
+          <Link to="/groups" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Groups</Link>
           <Link to="/companies" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Companies</Link>
           <Link to="/salary-insights" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Salary</Link>
           <Link to="/reviews" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Reviews</Link>
@@ -201,9 +233,12 @@ export default function Navbar() {
 
               {userRole === 'JOB_SEEKER' && (
                 <>
+                  <Link to="/seeker/ai-matching" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>AI Job Matching</Link>
+                  <Link to="/seeker/resume-builder" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Resume Builder</Link>
+                  <Link to="/seeker/assessments" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Skill Assessments</Link>
                   <Link to="/seeker/applications" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Applications</Link>
                   <Link to="/seeker/saved" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Saved Jobs</Link>
-                  <Link to="/seeker/alerts" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Job Alerts</Link>
+                  <Link to="/seeker/messages" className="block px-3 py-2.5 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg font-medium" onClick={closeMobile}>Messages</Link>
                 </>
               )}
               {userRole === 'EMPLOYER' && (

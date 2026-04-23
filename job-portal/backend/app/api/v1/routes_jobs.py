@@ -11,7 +11,8 @@ from app.services.job_service import JobService
 from app.services.saved_job_service import SavedJobService
 from app.models.user import User
 from app.models.job import Job, JobStatus
-from app.models.profile import EmployerProfile
+from app.models.profile import EmployerProfile, JobSeekerProfile
+from app.models.application import Application, ApplicationStatus
 
 router = APIRouter(prefix="/jobs", tags=["Public Jobs"])
 
@@ -224,4 +225,78 @@ async def share_job(
     return {
         "message": f"Job share tracked on {platform}",
         "platform": platform,
+    }
+
+
+@router.post("/{job_id}/easy-apply", status_code=201)
+async def easy_apply(
+    job_id: int,
+    user: User = Depends(get_job_seeker),
+    db: AsyncSession = Depends(get_db),
+):
+    """One-click apply using stored profile data (job seekers only)."""
+    from app.core.exceptions import ConflictError, NotFoundError
+
+    # Get the job
+    job_result = await db.execute(
+        select(Job).where(Job.id == job_id, Job.status == JobStatus.PUBLISHED)
+    )
+    job = job_result.scalar_one_or_none()
+    if not job:
+        raise NotFoundError(message="Job not found or not published")
+
+    # Check if already applied
+    existing = await db.execute(
+        select(Application).where(
+            Application.job_id == job_id,
+            Application.seeker_id == user.id,
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise ConflictError(message="You have already applied to this job")
+
+    # Get seeker profile for auto-fill
+    profile_result = await db.execute(
+        select(JobSeekerProfile).where(JobSeekerProfile.user_id == user.id)
+    )
+    profile = profile_result.scalar_one_or_none()
+
+    # Auto-fill from profile data
+    resume_url = None
+    skills_json = None
+    if profile:
+        resume_url = profile.resume_url
+        skills_json = profile.skills
+
+    # Create application with auto-filled data
+    application = Application(
+        job_id=job_id,
+        seeker_id=user.id,
+        status=ApplicationStatus.APPLIED,
+        resume_url=resume_url,
+        cover_letter=None,
+        job_title_snapshot=job.title,
+        company_name_snapshot=None,
+    )
+
+    # Get company name from employer profile
+    if job.employer_id:
+        emp_result = await db.execute(
+            select(EmployerProfile).where(EmployerProfile.user_id == job.employer_id)
+        )
+        emp = emp_result.scalar_one_or_none()
+        if emp:
+            application.company_name_snapshot = emp.company_name
+
+    db.add(application)
+    await db.commit()
+    await db.refresh(application)
+
+    return {
+        "application_id": application.id,
+        "status": application.status.value if hasattr(application.status, "value") else application.status,
+        "resume_url": application.resume_url,
+        "job_title": application.job_title_snapshot,
+        "company_name": application.company_name_snapshot,
+        "message": "Easy apply submitted successfully using your profile data",
     }

@@ -13,6 +13,10 @@ import {
   User,
   AlertCircle,
   Shield,
+  MessageSquare,
+  Network,
+  PenLine,
+  Award,
 } from 'lucide-react';
 
 const seekerLinks = [
@@ -20,6 +24,10 @@ const seekerLinks = [
   { to: '/seeker/applications', icon: FileText, label: 'Applications' },
   { to: '/seeker/saved', icon: Bookmark, label: 'Saved Jobs' },
   { to: '/seeker/alerts', icon: AlertCircle, label: 'Job Alerts' },
+  { to: '/seeker/resume-builder', icon: PenLine, label: 'Resume Builder' },
+  { to: '/seeker/assessments', icon: Award, label: 'Skill Assessments' },
+  { to: '/seeker/network', icon: Network, label: 'My Network' },
+  { to: '/seeker/messages', icon: MessageSquare, label: 'Messages' },
   { to: '/seeker/profile', icon: User, label: 'Profile' },
   { to: '/seeker/notifications', icon: Bell, label: 'Notifications' },
 ];

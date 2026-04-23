@@ -13,6 +13,16 @@ from app.api.v1.routes_stats import router as stats_router
 from app.api.v1.routes_interviews import router as interviews_router
 from app.api.v1.routes_career import router as career_router
 from app.api.v1.routes_audit import router as audit_router
+from app.api.v1.routes_posts import router as posts_router
+from app.api.v1.routes_connections import router as connections_router
+from app.api.v1.routes_messages import router as messages_router
+from app.api.v1.routes_profile_views import router as profile_views_router
+from app.api.v1.routes_endorsements import router as endorsements_router
+from app.api.v1.routes_articles import router as articles_router
+from app.api.v1.routes_groups import router as groups_router
+from app.api.v1.routes_resume_builder import router as resume_builder_router
+from app.api.v1.routes_assessments import router as assessments_router
+from app.api.v1.routes_matching import router as matching_router
 
 api_router = APIRouter()
 
@@ -30,3 +40,13 @@ api_router.include_router(stats_router)
 api_router.include_router(interviews_router)
 api_router.include_router(career_router)
 api_router.include_router(audit_router)
+api_router.include_router(posts_router)
+api_router.include_router(connections_router)
+api_router.include_router(messages_router)
+api_router.include_router(profile_views_router)
+api_router.include_router(endorsements_router)
+api_router.include_router(articles_router)
+api_router.include_router(groups_router)
+api_router.include_router(resume_builder_router)
+api_router.include_router(assessments_router)
+api_router.include_router(matching_router)
