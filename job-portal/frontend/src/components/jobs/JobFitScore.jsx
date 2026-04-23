@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { careerAPI } from '../../api/career';
-import useAuthStore from '../../store/authStore';
-import { Target } from 'lucide-react';
+import useAuth from '../../hooks/useAuth';
+import { TrendingUp } from 'lucide-react';
 
 export default function JobFitScore({ jobId }) {
-  const { isAuthenticated, userRole } = useAuthStore();
-  const [score, setScore] = useState(null);
+  const { isAuthenticated, userRole } = useAuth();
+  const [fit, setFit] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -13,96 +13,52 @@ export default function JobFitScore({ jobId }) {
       setLoading(false);
       return;
     }
-    setLoading(true);
     careerAPI.getJobFitScore(jobId)
-      .then((res) => setScore(res.data))
-      .catch(() => setScore(null))
+      .then(res => setFit(res.data))
+      .catch(() => {})
       .finally(() => setLoading(false));
-  }, [jobId, isAuthenticated, userRole]);
+  }, [isAuthenticated, userRole, jobId]);
 
-  if (!isAuthenticated || userRole !== 'JOB_SEEKER') return null;
-  if (loading) {
-    return (
-      <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-100 rounded-xl p-4 animate-pulse">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-16 bg-indigo-100 rounded-full" />
-          <div className="flex-1 space-y-2">
-            <div className="h-4 bg-indigo-100 rounded w-24" />
-            <div className="h-3 bg-indigo-100 rounded w-32" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-  if (!score) return null;
+  if (loading || !fit) return null;
 
-  const fitScore = score.fit_score || score.score || 0;
-  const circumference = 2 * Math.PI * 36;
-  const offset = circumference - (fitScore / 100) * circumference;
-
-  const getScoreColor = (s) => {
-    if (s >= 80) return 'text-emerald-600';
-    if (s >= 60) return 'text-indigo-600';
-    if (s >= 40) return 'text-yellow-600';
-    return 'text-red-500';
-  };
-
-  const getStrokeColor = (s) => {
-    if (s >= 80) return '#059669';
-    if (s >= 60) return '#4f46e5';
-    if (s >= 40) return '#d97706';
-    return '#ef4444';
-  };
+  const score = Math.round(fit.overall_score);
+  const getColor = (s) => s >= 70 ? 'text-emerald-600' : s >= 40 ? 'text-yellow-600' : 'text-red-600';
+  const getRing = (s) => s >= 70 ? 'stroke-emerald-500' : s >= 40 ? 'stroke-yellow-500' : 'stroke-red-500';
 
   return (
-    <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-100 rounded-xl p-5">
+    <div className="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl p-4 border border-indigo-100">
       <div className="flex items-center gap-4">
-        {/* Circular Score Indicator */}
-        <div className="relative w-20 h-20 flex-shrink-0">
-          <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-            <circle cx="40" cy="40" r="36" fill="none" stroke="#e5e7eb" strokeWidth="6" />
-            <circle
-              cx="40"
-              cy="40"
-              r="36"
-              fill="none"
-              stroke={getStrokeColor(fitScore)}
-              strokeWidth="6"
-              strokeDasharray={circumference}
-              strokeDashoffset={offset}
-              strokeLinecap="round"
-              className="transition-all duration-700"
-            />
+        <div className="relative">
+          <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="28" fill="none" className="stroke-gray-200" strokeWidth="5" />
+            <circle cx="32" cy="32" r="28" fill="none" className={getRing(score)} strokeWidth="5"
+              strokeDasharray={`${score * 1.76} 176`} strokeLinecap="round" />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className={`text-lg font-bold ${getScoreColor(fitScore)}`}>{fitScore}%</span>
+            <span className={`text-lg font-extrabold ${getColor(score)}`}>{score}%</span>
           </div>
         </div>
-
         <div className="flex-1">
-          <div className="flex items-center gap-2 mb-2">
-            <Target className="w-4 h-4 text-indigo-600" />
-            <h3 className="font-semibold text-gray-900 text-sm">Job Fit Score</h3>
-          </div>
-          <div className="space-y-1.5">
-            {score.skills_match !== undefined && (
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-gray-500">Skills Match</span>
-                <span className="font-medium text-gray-700">{score.skills_match}%</span>
-              </div>
-            )}
-            {score.location_match !== undefined && (
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-gray-500">Location Match</span>
-                <span className="font-medium text-gray-700">{score.location_match}%</span>
-              </div>
-            )}
-            {score.experience_match !== undefined && (
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-gray-500">Experience Match</span>
-                <span className="font-medium text-gray-700">{score.experience_match}%</span>
-              </div>
-            )}
+          <h4 className="font-semibold text-gray-900 flex items-center gap-1.5">
+            <TrendingUp className="w-4 h-4 text-indigo-600" /> Job Fit Score
+          </h4>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-2 text-xs">
+            <div className="flex justify-between">
+              <span className="text-gray-500">Skills</span>
+              <span className={`font-medium ${getColor(fit.skill_match)}`}>{Math.round(fit.skill_match)}%</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-500">Location</span>
+              <span className={`font-medium ${getColor(fit.location_match)}`}>{Math.round(fit.location_match)}%</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-500">Experience</span>
+              <span className={`font-medium ${getColor(fit.experience_match)}`}>{Math.round(fit.experience_match)}%</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-500">Salary</span>
+              <span className={`font-medium ${getColor(fit.salary_match)}`}>{Math.round(fit.salary_match)}%</span>
+            </div>
           </div>
         </div>
       </div>

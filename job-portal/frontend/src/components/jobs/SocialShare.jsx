@@ -1,111 +1,72 @@
-import { useState, useRef, useEffect } from 'react';
-import { Share2, Linkedin, Twitter, Facebook, Mail, Link2, Check } from 'lucide-react';
+import { useState } from 'react';
 import { jobsAPI } from '../../api/jobs';
+import { Share2, Linkedin, Twitter, Facebook, Mail, Link as LinkIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
-const SHARE_PLATFORMS = [
-  {
-    name: 'LinkedIn',
-    icon: Linkedin,
-    color: 'text-blue-700 hover:bg-blue-50',
-    getUrl: (url, title) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
-  },
-  {
-    name: 'Twitter',
-    icon: Twitter,
-    color: 'text-sky-600 hover:bg-sky-50',
-    getUrl: (url, title) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
-  },
-  {
-    name: 'Facebook',
-    icon: Facebook,
-    color: 'text-blue-600 hover:bg-blue-50',
-    getUrl: (url, title) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-  },
-  {
-    name: 'Email',
-    icon: Mail,
-    color: 'text-gray-600 hover:bg-gray-50',
-    getUrl: (url, title) => `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`Check out this job: ${url}`)}`,
-  },
+const PLATFORMS = [
+  { key: 'linkedin', icon: Linkedin, label: 'LinkedIn', color: 'hover:bg-blue-50 hover:text-blue-700' },
+  { key: 'twitter', icon: Twitter, label: 'Twitter', color: 'hover:bg-sky-50 hover:text-sky-700' },
+  { key: 'facebook', icon: Facebook, label: 'Facebook', color: 'hover:bg-blue-50 hover:text-blue-800' },
+  { key: 'email', icon: Mail, label: 'Email', color: 'hover:bg-gray-50 hover:text-gray-700' },
+  { key: 'copy_link', icon: LinkIcon, label: 'Copy Link', color: 'hover:bg-gray-50 hover:text-gray-700' },
 ];
 
 export default function SocialShare({ jobId, jobTitle }) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const dropdownRef = useRef(null);
 
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const jobUrl = typeof window !== 'undefined' ? `${window.location.origin}/portal/jobs/${jobId}` : '';
-
-  const handleShare = async (platform) => {
-    const platformConfig = SHARE_PLATFORMS.find(p => p.name === platform);
-    if (!platformConfig) return;
+  const share = async (platform) => {
+    const url = window.location.href;
+    const text = `Check out this job: ${jobTitle}`;
 
     try {
-      await jobsAPI.shareJob(jobId, platform.toLowerCase());
-    } catch {
-      // silently fail - sharing should still work even if tracking fails
-    }
+      await jobsAPI.shareJob(jobId, platform);
+    } catch {}
 
-    const shareUrl = platformConfig.getUrl(jobUrl, jobTitle);
-    window.open(shareUrl, '_blank', 'width=600,height=400');
-    setOpen(false);
-  };
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(jobUrl);
-      setCopied(true);
-      try { await jobsAPI.shareJob(jobId, 'copy'); } catch {}
-      toast.success('Link copied to clipboard!');
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error('Failed to copy link');
+    switch (platform) {
+      case 'linkedin':
+        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank', 'width=600,height=400');
+        break;
+      case 'twitter':
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank', 'width=600,height=400');
+        break;
+      case 'facebook':
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank', 'width=600,height=400');
+        break;
+      case 'email':
+        window.open(`mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(url)}`);
+        break;
+      case 'copy_link':
+        await navigator.clipboard.writeText(url);
+        toast.success('Link copied to clipboard');
+        break;
     }
     setOpen(false);
   };
 
   return (
-    <div ref={dropdownRef} className="relative inline-block">
+    <div className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+        className="flex items-center gap-1.5 px-3 py-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors text-sm"
       >
-        <Share2 className="w-4 h-4" />
-        <span className="hidden sm:inline">Share</span>
+        <Share2 className="w-4 h-4" /> Share
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
-          {SHARE_PLATFORMS.map((platform) => (
-            <button
-              key={platform.name}
-              onClick={() => handleShare(platform.name)}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors ${platform.color}`}
-            >
-              <platform.icon className="w-4 h-4" />
-              {platform.name}
-            </button>
-          ))}
-          <div className="border-t border-gray-100 my-1" />
-          <button
-            onClick={handleCopyLink}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
-          >
-            {copied ? <Check className="w-4 h-4 text-green-600" /> : <Link2 className="w-4 h-4" />}
-            {copied ? 'Copied!' : 'Copy Link'}
-          </button>
-        </div>
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className="absolute right-0 top-full mt-1 z-50 bg-white rounded-xl shadow-xl border border-gray-100 py-1 min-w-[160px]">
+            {PLATFORMS.map(p => (
+              <button
+                key={p.key}
+                onClick={() => share(p.key)}
+                className={`w-full text-left px-4 py-2.5 text-sm text-gray-600 flex items-center gap-2.5 transition-colors ${p.color}`}
+              >
+                <p.icon className="w-4 h-4" /> {p.label}
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

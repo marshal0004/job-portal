@@ -19,6 +19,8 @@ import CompaniesPage from '../pages/public/CompaniesPage';
 import CompanyPage from '../pages/public/CompanyPage';
 import SalaryInsightsPage from '../pages/public/SalaryInsightsPage';
 import CompanyReviewsPage from '../pages/public/CompanyReviewsPage';
+import InterviewReviewsPage from '../pages/public/InterviewReviewsPage';
+import CareerPathsPage from '../pages/public/CareerPathsPage';
 
 // Seeker
 import SeekerDashboard from '../pages/seeker/DashboardPage';
@@ -27,6 +29,8 @@ import ApplicationsPage from '../pages/seeker/ApplicationsPage';
 import SavedJobsPage from '../pages/seeker/SavedJobsPage';
 import AlertsPage from '../pages/seeker/AlertsPage';
 import NotificationsPage from '../pages/seeker/NotificationsPage';
+import ResumeScorePage from '../pages/seeker/ResumeScorePage';
+import SkillGapPage from '../pages/seeker/SkillGapPage';
 
 // Employer
 import EmployerDashboard from '../pages/employer/DashboardPage';
@@ -40,6 +44,7 @@ import CompanyProfilePage from '../pages/employer/CompanyProfilePage';
 import AdminDashboard from '../pages/admin/DashboardPage';
 import UsersPage from '../pages/admin/UsersPage';
 import AdminJobsPage from '../pages/admin/JobsPage';
+import AuditLogsPage from '../pages/admin/AuditLogsPage';
 
 export default function AppRouter() {
   return (
@@ -56,6 +61,8 @@ export default function AppRouter() {
             <Route path="/companies/:id" element={<CompanyPage />} />
             <Route path="/salary-insights" element={<SalaryInsightsPage />} />
             <Route path="/reviews" element={<CompanyReviewsPage />} />
+            <Route path="/interview-reviews" element={<InterviewReviewsPage />} />
+            <Route path="/career-paths" element={<CareerPathsPage />} />
 
             {/* Auth */}
             <Route path="/login" element={<LoginPage />} />
@@ -71,6 +78,8 @@ export default function AppRouter() {
             <Route path="/seeker/saved" element={<ProtectedRoute role="JOB_SEEKER"><SavedJobsPage /></ProtectedRoute>} />
             <Route path="/seeker/alerts" element={<ProtectedRoute role="JOB_SEEKER"><AlertsPage /></ProtectedRoute>} />
             <Route path="/seeker/notifications" element={<ProtectedRoute role="JOB_SEEKER"><NotificationsPage /></ProtectedRoute>} />
+            <Route path="/seeker/resume-score" element={<ProtectedRoute role="JOB_SEEKER"><ResumeScorePage /></ProtectedRoute>} />
+            <Route path="/seeker/skill-gap" element={<ProtectedRoute role="JOB_SEEKER"><SkillGapPage /></ProtectedRoute>} />
 
             {/* Employer */}
             <Route path="/employer/dashboard" element={<ProtectedRoute role="EMPLOYER"><EmployerDashboard /></ProtectedRoute>} />
@@ -84,6 +93,7 @@ export default function AppRouter() {
             <Route path="/admin/dashboard" element={<ProtectedRoute role="ADMIN"><AdminDashboard /></ProtectedRoute>} />
             <Route path="/admin/users" element={<ProtectedRoute role="ADMIN"><UsersPage /></ProtectedRoute>} />
             <Route path="/admin/jobs" element={<ProtectedRoute role="ADMIN"><AdminJobsPage /></ProtectedRoute>} />
+            <Route path="/admin/audit-logs" element={<ProtectedRoute role="ADMIN"><AuditLogsPage /></ProtectedRoute>} />
 
             {/* Catch-all */}
             <Route path="*" element={<Navigate to="/" replace />} />
