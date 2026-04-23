@@ -3,7 +3,7 @@ import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { interviewsAPI } from '../../api/interviews';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import EmptyState from '../../components/ui/EmptyState';
-import Modal from '../../components/ui/Modal';
+import { Modal } from '../../components/ui/Modal';
 import Pagination from '../../components/ui/Pagination';
 import {
   MessageSquare, Star, Clock, ChevronDown, ChevronUp, Plus,

@@ -335,3 +335,52 @@ Stage Summary:
 - Backend: 14 tables, 12+ new API endpoints, 5 new services
 - Frontend: Redesigned HomePage with 13 sections, 2 new pages (Salary Insights, Company Reviews), 3 new API modules
 - Tech stack unchanged: React JS (no TypeScript), Vite, Tailwind CSS v4, FastAPI, SQLModel
+
+---
+Task ID: 2
+Agent: Fix Build Agent
+Task: Fix Vite build errors in Job Portal frontend
+
+Work Log:
+- Read `src/hooks/useAuth.js` — confirmed `useAuth` is a named export (`export function useAuth()`)
+- Found 2 files importing `useAuth` as default import:
+  - `src/pages/public/CareerPathsPage.jsx` (line 7): `import useAuth from '../../hooks/useAuth'`
+  - `src/components/jobs/JobFitScore.jsx` (line 3): `import useAuth from '../../hooks/useAuth'`
+- Fixed both to use named import: `import { useAuth } from '../../hooks/useAuth'`
+- Read `src/components/ui/Modal.jsx` — confirmed Modal exists as a named export (`export { Modal }`)
+- Found 1 file importing Modal as default import:
+  - `src/pages/public/InterviewReviewsPage.jsx` (line 6): `import Modal from '../../components/ui/Modal'`
+- Fixed to use named import: `import { Modal } from '../../components/ui/Modal'`
+- Other files already correctly import Modal as named: `ConfirmDialog.jsx`, `ApplicantCard.jsx`
+- Ran `npx vite build` — build succeeded in 540ms (2247 modules transformed)
+- Verified dist folder created: index.html, assets/index-B6sS2Gf9.css, assets/index-iq7rxN9I.js
+- Tested portal loads: `curl http://localhost:3000/portal` returns correct HTML with Vite-built assets
+
+Stage Summary:
+- 3 import fixes applied (2 useAuth, 1 Modal) — all default imports changed to named imports
+- Vite build now succeeds cleanly
+- Portal accessible at /portal and serves built frontend correctly
+- No other build errors found
+---
+Task ID: 10
+Agent: Main Agent
+Task: Resume and get Job Portal running in live preview sandbox
+
+Work Log:
+- Checked worklog for previous context (Phase 1 completed with 280 tests passing)
+- Analyzed uploaded image (464x289px) - appears to be a small UI component/file browser, not a full page design
+- Verified Next.js server running on port 3000, FastAPI backend needed restart
+- Seeded database with test data (admin, 3 seekers, 2 employers, 6 jobs)
+- Fixed frontend build errors: Facebook/Twitter/Linkedin icons missing from lucide-react (replaced with inline SVGs), useAuth default import errors (2 files), Modal named import error (1 file)
+- Rebuilt Vite frontend dist successfully (2247 modules)
+- Restarted FastAPI backend with correct DATABASE_URL
+- Verified all API endpoints working through Next.js proxy: stats, jobs, salary, trending, recommendations, auth
+- Verified SPA routing works for all deep links (/portal/login, /jobs, /companies, /salary-insights, /reviews)
+- All static assets (JS, CSS) loading correctly
+
+Stage Summary:
+- Job Portal fully running in sandbox with live preview
+- Frontend: React+Vite built dist served at /portal/ via Next.js
+- Backend: FastAPI on port 8000, proxied through Next.js at /api/v1/
+- Test accounts: alice@test.com/Seeker123!, dave@company.com/Employer123!, admin@jobportal.dev/Admin123!
+- All pages accessible and API-integrated

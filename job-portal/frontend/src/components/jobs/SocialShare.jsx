@@ -1,12 +1,23 @@
 import { useState } from 'react';
 import { jobsAPI } from '../../api/jobs';
-import { Share2, Linkedin, Twitter, Facebook, Mail, Link as LinkIcon } from 'lucide-react';
+import { Share2, Mail, Link as LinkIcon } from 'lucide-react';
+
+// Lucide removed brand icons; use simple SVGs instead
+function LinkedinIcon(props) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>;
+}
+function TwitterIcon(props) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>;
+}
+function FacebookIcon(props) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>;
+}
 import { toast } from 'sonner';
 
 const PLATFORMS = [
-  { key: 'linkedin', icon: Linkedin, label: 'LinkedIn', color: 'hover:bg-blue-50 hover:text-blue-700' },
-  { key: 'twitter', icon: Twitter, label: 'Twitter', color: 'hover:bg-sky-50 hover:text-sky-700' },
-  { key: 'facebook', icon: Facebook, label: 'Facebook', color: 'hover:bg-blue-50 hover:text-blue-800' },
+  { key: 'linkedin', icon: LinkedinIcon, label: 'LinkedIn', color: 'hover:bg-blue-50 hover:text-blue-700' },
+  { key: 'twitter', icon: TwitterIcon, label: 'Twitter', color: 'hover:bg-sky-50 hover:text-sky-700' },
+  { key: 'facebook', icon: FacebookIcon, label: 'Facebook', color: 'hover:bg-blue-50 hover:text-blue-800' },
   { key: 'email', icon: Mail, label: 'Email', color: 'hover:bg-gray-50 hover:text-gray-700' },
   { key: 'copy_link', icon: LinkIcon, label: 'Copy Link', color: 'hover:bg-gray-50 hover:text-gray-700' },
 ];

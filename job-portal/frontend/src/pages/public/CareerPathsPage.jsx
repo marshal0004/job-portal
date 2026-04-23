@@ -4,7 +4,7 @@ import { careerAPI } from '../../api/career';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import EmptyState from '../../components/ui/EmptyState';
 import Pagination from '../../components/ui/Pagination';
-import useAuth from '../../hooks/useAuth';
+import { useAuth } from '../../hooks/useAuth';
 import {
   TrendingUp, DollarSign, GraduationCap, ChevronRight, MapPin,
   Code2, Database, Palette, Megaphone, BarChart3, Cloud, Target,

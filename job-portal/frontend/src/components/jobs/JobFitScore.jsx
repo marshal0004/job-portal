@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { careerAPI } from '../../api/career';
-import useAuth from '../../hooks/useAuth';
+import { useAuth } from '../../hooks/useAuth';
 import { TrendingUp } from 'lucide-react';
 
 export default function JobFitScore({ jobId }) {
