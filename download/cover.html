@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitive Analysis Report - Cover</title>
+<style>
+  @page { margin: 0; size: A4; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 794px;  /* A4 at 96dpi */
+    height: 1123px;
+    overflow: hidden;
+    background: #ffffff;
+    font-family: 'Tinos', 'Georgia', serif;
+  }
+
+  /* Layer 0: Background */
+  .cover {
+    position: relative;
+    width: 794px;
+    height: 1123px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  /* Layer 1: Background decoration */
+  .cover-bg-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .grid-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+  }
+  .grid-h, .grid-v {
+    position: absolute;
+    background: #5931d0;
+  }
+  .grid-h {
+    width: 100%;
+    height: 0.5pt;
+  }
+  .grid-v {
+    height: 100%;
+    width: 0.5pt;
+  }
+
+  /* Layer 2: Structure */
+  .cover-struct-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .thick-line {
+    position: absolute;
+    left: 95px;  /* 0.12 * 794 */
+    top: 112px;  /* 0.1 * 1123 */
+    width: 6pt;
+    height: 898px;  /* 0.9 - 0.1 = 0.8 * 1123 */
+    background: #5931d0;
+  }
+  .meta-separator {
+    position: absolute;
+    left: 125px;
+    width: 280px;  /* W * 0.4 */
+    height: 1pt;
+    background: #5931d0;
+    opacity: 0.4;
+  }
+
+  /* Layer 3: Content */
+  .cover-text-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  .kicker {
+    position: absolute;
+    left: 125px;
+    top: 168px;  /* 0.15 * H */
+    font-size: 16pt;
+    font-weight: 400;
+    letter-spacing: 3pt;
+    opacity: 0.6;
+    color: #1d1f20;
+    text-transform: uppercase;
+    font-family: 'LiberationSans', 'Arial', sans-serif;
+  }
+
+  .hero-title {
+    position: absolute;
+    left: 125px;
+    top: 280px;  /* 0.25 * H - slightly higher to give room for 3-line title */
+    font-size: 52pt;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #1d1f20;
+    max-width: 520px;  /* W * 0.65 */
+    font-family: 'Tinos', 'Georgia', serif;
+  }
+
+  .summary {
+    position: absolute;
+    left: 125px;
+    top: 520px;  /* 0.46 * H */
+    font-size: 17pt;
+    font-weight: 400;
+    line-height: 1.6;
+    opacity: 0.85;
+    color: #1d1f20;
+    max-width: 480px;  /* W * 0.6 */
+    font-family: 'Tinos', 'Georgia', serif;
+  }
+
+  .meta {
+    position: absolute;
+    left: 125px;
+    top: 810px;  /* 0.72 * H */
+    font-size: 18pt;
+    font-weight: 400;
+    line-height: 1.8;
+    color: #7a8287;
+    font-family: 'Tinos', 'Georgia', serif;
+  }
+
+  /* Meta separator positioned at Y_meta - 10pt */
+  .meta-separator {
+    top: 794px;  /* 810 - 16 */
+  }
+
+  .accent-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 6pt;
+    background: #5931d0;
+    opacity: 0.15;
+  }
+
+  .corner-mark {
+    position: absolute;
+    width: 30pt;
+    height: 30pt;
+  }
+  .corner-mark::before, .corner-mark::after {
+    content: '';
+    position: absolute;
+    background: #5931d0;
+    opacity: 0.12;
+  }
+  .corner-tl { top: 40px; left: 40px; }
+  .corner-tl::before { top: 0; left: 0; width: 30pt; height: 2pt; }
+  .corner-tl::after { top: 0; left: 0; width: 2pt; height: 30pt; }
+  .corner-br { bottom: 40px; right: 40px; }
+  .corner-br::before { bottom: 0; right: 0; width: 30pt; height: 2pt; }
+  .corner-br::after { bottom: 0; right: 0; width: 2pt; height: 30pt; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <!-- Layer 1: Background -->
+  <div class="cover-bg-layer">
+    <!-- Grid pattern -->
+    <div class="grid-pattern">
+      <!-- Horizontal grid lines at ~50pt intervals -->
+      <div class="grid-h" style="top:50pt"></div>
+      <div class="grid-h" style="top:100pt"></div>
+      <div class="grid-h" style="top:150pt"></div>
+      <div class="grid-h" style="top:200pt"></div>
+      <div class="grid-h" style="top:250pt"></div>
+      <div class="grid-h" style="top:300pt"></div>
+      <div class="grid-h" style="top:350pt"></div>
+      <div class="grid-h" style="top:400pt"></div>
+      <div class="grid-h" style="top:450pt"></div>
+      <div class="grid-h" style="top:500pt"></div>
+      <div class="grid-h" style="top:550pt"></div>
+      <div class="grid-h" style="top:600pt"></div>
+      <div class="grid-h" style="top:650pt"></div>
+      <div class="grid-h" style="top:700pt"></div>
+      <div class="grid-h" style="top:750pt"></div>
+      <div class="grid-h" style="top:800pt"></div>
+      <div class="grid-h" style="top:850pt"></div>
+      <div class="grid-h" style="top:900pt"></div>
+      <div class="grid-h" style="top:950pt"></div>
+      <div class="grid-h" style="top:1000pt"></div>
+      <div class="grid-h" style="top:1050pt"></div>
+      <div class="grid-h" style="top:1100pt"></div>
+      <!-- Vertical grid lines -->
+      <div class="grid-v" style="left:50pt"></div>
+      <div class="grid-v" style="left:100pt"></div>
+      <div class="grid-v" style="left:150pt"></div>
+      <div class="grid-v" style="left:200pt"></div>
+      <div class="grid-v" style="left:250pt"></div>
+      <div class="grid-v" style="left:300pt"></div>
+      <div class="grid-v" style="left:350pt"></div>
+      <div class="grid-v" style="left:400pt"></div>
+      <div class="grid-v" style="left:450pt"></div>
+      <div class="grid-v" style="left:500pt"></div>
+      <div class="grid-v" style="left:550pt"></div>
+      <div class="grid-v" style="left:600pt"></div>
+      <div class="grid-v" style="left:650pt"></div>
+      <div class="grid-v" style="left:700pt"></div>
+      <div class="grid-v" style="left:750pt"></div>
+    </div>
+  </div>
+
+  <!-- Layer 2: Structure -->
+  <div class="cover-struct-layer">
+    <div class="thick-line"></div>
+    <div class="meta-separator"></div>
+    <div class="corner-mark corner-tl"></div>
+    <div class="corner-mark corner-br"></div>
+  </div>
+
+  <!-- Layer 3: Content -->
+  <div class="cover-text-layer">
+    <div class="kicker">Competitive Analysis Report</div>
+    <div class="hero-title">Job Portal vs Top Global Platforms</div>
+    <div class="summary">
+      A comprehensive competitive analysis comparing our Job Portal against six major competitors: Indeed, LinkedIn, Naukri, Freelancer, Glassdoor, and ZipRecruiter. This report identifies critical feature gaps, market positioning opportunities, and a phased implementation roadmap for achieving competitive parity.
+    </div>
+    <div class="meta">
+      April 2026<br>
+      JobPortal Strategy Team
+    </div>
+  </div>
+
+  <div class="accent-bar"></div>
+</div>
+</body>
+</html>
