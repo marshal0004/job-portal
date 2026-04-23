@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 794px 1123px; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 794px; height: 1123px; overflow: hidden; background: #f6f5f5; }
+  .cover {
+    width: 794px; height: 1123px; position: relative;
+    font-family: 'Liberation Serif', 'Times New Roman', Georgia, serif;
+  }
+  /* Geometric accents */
+  .accent-line-top {
+    position: absolute; top: 80px; left: 60px;
+    width: 120px; height: 3px; background: #3a98b7;
+  }
+  .accent-line-bottom {
+    position: absolute; bottom: 100px; right: 60px;
+    width: 200px; height: 2px; background: #71684d;
+  }
+  .accent-block {
+    position: absolute; top: 200px; right: 0; width: 8px; height: 180px;
+    background: #3a98b7; opacity: 0.6;
+  }
+  .accent-dot {
+    position: absolute; bottom: 140px; left: 60px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #71684d; opacity: 0.5;
+  }
+  /* Content zones */
+  .zone-top {
+    position: absolute; top: 100px; left: 60px; right: 60px;
+  }
+  .zone-top .kicker {
+    font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+    color: #8e8c85; font-weight: normal; margin-bottom: 16px;
+  }
+  .zone-top .title {
+    font-size: 42px; line-height: 1.2; font-weight: bold;
+    color: #151513; margin-bottom: 12px;
+  }
+  .zone-top .title span { color: #3a98b7; }
+  .zone-top .subtitle {
+    font-size: 18px; color: #71684d; line-height: 1.5;
+    margin-top: 8px; font-weight: normal;
+  }
+  .zone-mid {
+    position: absolute; top: 420px; left: 60px; right: 60px;
+    background: #eeedeb; border-left: 3px solid #3a98b7;
+    padding: 24px 28px;
+  }
+  .zone-mid .summary {
+    font-size: 14px; line-height: 1.7; color: #151513;
+  }
+  .zone-mid .summary b { color: #3a98b7; }
+  .zone-bottom {
+    position: absolute; bottom: 120px; left: 60px; right: 60px;
+  }
+  .zone-bottom .meta {
+    font-size: 13px; color: #8e8c85; line-height: 1.8;
+  }
+  .zone-bottom .meta b { color: #71684d; font-weight: 600; }
+  .badge-row {
+    display: flex; gap: 12px; margin-top: 16px;
+  }
+  .badge {
+    font-size: 11px; padding: 4px 12px;
+    background: #3a98b7; color: white;
+    border-radius: 3px; font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .badge.muted { background: #8e8c85; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="accent-line-top"></div>
+  <div class="accent-block"></div>
+  <div class="accent-dot"></div>
+  <div class="accent-line-bottom"></div>
+
+  <div class="zone-top">
+    <div class="kicker">Strategic Analysis & Roadmap</div>
+    <div class="title">Job Portal<br><span>Competitive Analysis</span><br>& Phased Plan</div>
+    <div class="subtitle">Closing the gap with Indeed, LinkedIn, Naukri, Freelancer, Glassdoor & ZipRecruiter</div>
+  </div>
+
+  <div class="zone-mid">
+    <div class="summary">
+      This document identifies <b>87 feature gaps</b> across 12 categories through deep comparison with the world's
+      top job portals, and proposes a <b>6-phase, 18-month implementation roadmap</b> to achieve competitive parity
+      and position the portal for significant user growth — from launch to <b>2M+ registered users</b>.
+      The plan covers trust infrastructure, AI-powered tools, freelance marketplace, monetization, and ecosystem
+      integrations with concrete specifications, timelines, and success metrics.
+    </div>
+  </div>
+
+  <div class="zone-bottom">
+    <div class="meta">
+      <b>Prepared by:</b> Z.ai Strategic Analysis<br>
+      <b>Date:</b> April 2026<br>
+      <b>Version:</b> 1.0<br>
+      <b>Classification:</b> Confidential
+    </div>
+    <div class="badge-row">
+      <div class="badge">87 GAPS IDENTIFIED</div>
+      <div class="badge">6 PHASES</div>
+      <div class="badge muted">18 MONTHS</div>
+      <div class="badge muted">320 PERSON-WEEKS</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
