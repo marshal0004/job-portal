@@ -1,39 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFile } from "fs/promises";
-import { join } from "path";
 
-const UPLOAD_DIR = join(process.cwd(), "job-portal", "backend", "uploads");
-
-const MIME_TYPES: Record<string, string> = {
-  ".pdf": "application/pdf",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".gif": "image/gif",
-  ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-  ".doc": "application/msword",
-  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-};
+const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8000";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
 ) {
   const { path } = await params;
-  const filePath = join(UPLOAD_DIR, ...path);
+  const pathStr = path.join("/");
+  const url = `${BACKEND_URL}/uploads/${pathStr}`;
 
   try {
-    const data = await readFile(filePath);
-    const ext = filePath.substring(filePath.lastIndexOf("."));
-    const contentType = MIME_TYPES[ext] || "application/octet-stream";
-    return new NextResponse(data, {
-      headers: {
-        "Content-Type": contentType,
-        "Cache-Control": "public, max-age=3600",
-      },
+    const response = await fetch(url);
+    if (!response.ok) {
+      return NextResponse.json(
+        { detail: "File not found" },
+        { status: response.status }
+      );
+    }
+
+    const body = await response.arrayBuffer();
+    const headers = new Headers();
+    const contentType = response.headers.get("Content-Type");
+    if (contentType) headers.set("Content-Type", contentType);
+    const cacheControl = response.headers.get("Cache-Control");
+    if (cacheControl) headers.set("Cache-Control", cacheControl);
+
+    return new NextResponse(body, {
+      status: 200,
+      headers,
     });
   } catch {
-    return new NextResponse("Not Found", { status: 404 });
+    return NextResponse.json(
+      { detail: "File not found" },
+      { status: 404 }
+    );
   }
 }
