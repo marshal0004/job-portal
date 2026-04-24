@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { postsAPI } from '../../api/posts';
-import { formatRelativeDate, getInitials } from '../../utils/formatters';
+import { formatRelativeDate, getInitials, getAvatarGradient } from '../../utils/formatters';
 import CommentSection from './CommentSection';
 import {
   Heart,
@@ -19,21 +19,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-const AVATAR_GRADIENTS = [
-  'from-blue-500 to-indigo-600',
-  'from-emerald-500 to-teal-600',
-  'from-amber-500 to-orange-600',
-  'from-rose-500 to-pink-600',
-  'from-violet-500 to-purple-600',
-  'from-cyan-500 to-blue-600',
-];
-
-function getGradient(name) {
-  if (!name) return AVATAR_GRADIENTS[0];
-  const idx = name.charCodeAt(0) % AVATAR_GRADIENTS.length;
-  return AVATAR_GRADIENTS[idx];
-}
-
 /* ---------- Shared post (SHARE type) ---------- */
 function SharedPostEmbed({ originalPost }) {
   if (!originalPost) return null;
@@ -42,7 +27,7 @@ function SharedPostEmbed({ originalPost }) {
     <div className="border border-gray-200 rounded-xl p-4 mt-3 bg-gray-50/60">
       <div className="flex items-center gap-2.5 mb-2">
         <div
-          className={`w-9 h-9 rounded-full bg-gradient-to-br ${getGradient(authorName)} flex items-center justify-center text-white text-xs font-semibold`}
+          className={`w-9 h-9 rounded-full bg-gradient-to-br ${getAvatarGradient(authorName)} flex items-center justify-center text-white text-xs font-semibold`}
         >
           {getInitials(authorName)}
         </div>
@@ -249,7 +234,7 @@ export default function PostCard({ post, currentUserId, onPostDeleted }) {
           <div className="flex items-start justify-between">
             <div className="flex items-start gap-3 min-w-0">
               <div
-                className={`flex-shrink-0 w-11 h-11 rounded-full bg-gradient-to-br ${getGradient(authorName)} flex items-center justify-center text-white text-sm font-semibold`}
+                className={`flex-shrink-0 w-11 h-11 rounded-full bg-gradient-to-br ${getAvatarGradient(authorName)} flex items-center justify-center text-white text-sm font-semibold`}
               >
                 {getInitials(authorName)}
               </div>

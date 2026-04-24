@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { postsAPI } from '../../api/posts';
-import { getInitials } from '../../utils/formatters';
+import { getInitials, getAvatarGradient } from '../../utils/formatters';
+import ImageUpload from '../ui/ImageUpload';
 import {
   Image as ImageIcon,
   FileText,
@@ -10,21 +11,6 @@ import {
   Send,
 } from 'lucide-react';
 import { toast } from 'sonner';
-
-const AVATAR_GRADIENTS = [
-  'from-blue-500 to-indigo-600',
-  'from-emerald-500 to-teal-600',
-  'from-amber-500 to-orange-600',
-  'from-rose-500 to-pink-600',
-  'from-violet-500 to-purple-600',
-  'from-cyan-500 to-blue-600',
-];
-
-function getGradient(name) {
-  if (!name) return AVATAR_GRADIENTS[0];
-  const idx = name.charCodeAt(0) % AVATAR_GRADIENTS.length;
-  return AVATAR_GRADIENTS[idx];
-}
 
 const POST_TYPES = [
   { value: 'TEXT', label: 'Text', icon: Type },
@@ -118,7 +104,7 @@ export default function CreatePostBox({ currentUser, onPostCreated }) {
           onClick={() => setExpanded(true)}
         >
           <div
-            className={`flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br ${getGradient(userName)} flex items-center justify-center text-white text-sm font-semibold`}
+            className={`flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br ${getAvatarGradient(userName)} flex items-center justify-center text-white text-sm font-semibold`}
           >
             {getInitials(userName)}
           </div>
@@ -133,7 +119,7 @@ export default function CreatePostBox({ currentUser, onPostCreated }) {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3 min-w-0">
               <div
-                className={`flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br ${getGradient(userName)} flex items-center justify-center text-white text-sm font-semibold`}
+                className={`flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br ${getAvatarGradient(userName)} flex items-center justify-center text-white text-sm font-semibold`}
               >
                 {getInitials(userName)}
               </div>
@@ -187,21 +173,23 @@ export default function CreatePostBox({ currentUser, onPostCreated }) {
           {/* Conditional fields */}
           {postType === 'IMAGE' && (
             <div className="mb-3">
-              <label className="block text-xs font-medium text-gray-600 mb-1">Image URL</label>
-              <input
-                type="url"
+              <ImageUpload
                 value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://example.com/image.jpg"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
+                onChange={(url) => setImageUrl(url)}
+                folder="posts"
+                placeholder="Upload an image for your post"
               />
-              {imageUrl.trim() && (
-                <img
-                  src={imageUrl.trim()}
-                  alt="Preview"
-                  className="mt-2 rounded-lg max-h-48 w-full object-cover"
-                  onError={(e) => { e.target.style.display = 'none'; }}
-                />
+              {!imageUrl && (
+                <div className="mt-2">
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Or paste an image URL</label>
+                  <input
+                    type="url"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    placeholder="https://example.com/image.jpg"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
+                  />
+                </div>
               )}
             </div>
           )}
@@ -239,13 +227,12 @@ export default function CreatePostBox({ currentUser, onPostCreated }) {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Cover Image URL (optional)</label>
-                <input
-                  type="url"
+                <label className="block text-xs font-medium text-gray-600 mb-1">Cover Image (optional)</label>
+                <ImageUpload
                   value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://example.com/cover.jpg"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
+                  onChange={(url) => setImageUrl(url)}
+                  folder="posts"
+                  placeholder="Upload a cover image"
                 />
               </div>
             </div>

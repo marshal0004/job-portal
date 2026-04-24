@@ -2,23 +2,8 @@ import { useState } from 'react';
 import { UserPlus, Check, Users } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { connectionsAPI } from '../../api/connections';
-import { getInitials, truncate } from '../../utils/formatters';
+import { getInitials, truncate, getAvatarGradient } from '../../utils/formatters';
 import { toast } from 'sonner';
-
-const avatarGradients = [
-  'from-blue-500 to-indigo-600',
-  'from-emerald-500 to-teal-600',
-  'from-amber-500 to-orange-600',
-  'from-rose-500 to-pink-600',
-  'from-violet-500 to-purple-600',
-  'from-cyan-500 to-blue-600',
-];
-
-function getGradient(name) {
-  if (!name) return avatarGradients[0];
-  const idx = name.charCodeAt(0) % avatarGradients.length;
-  return avatarGradients[idx];
-}
 
 function SuggestionCard({ person, onConnect }) {
   const [loading, setLoading] = useState(false);
@@ -27,7 +12,7 @@ function SuggestionCard({ person, onConnect }) {
   const name = person.name || person.full_name || `${person.first_name || ''} ${person.last_name || ''}`.trim() || 'Unknown';
   const headline = person.headline || person.title || person.role || '';
   const initials = getInitials(name);
-  const gradient = getGradient(name);
+  const gradient = getAvatarGradient(name);
   const mutualCount = person.mutual_connections ?? person.mutual_count ?? null;
 
   const handleConnect = async () => {

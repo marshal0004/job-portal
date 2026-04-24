@@ -23,6 +23,7 @@ from app.api.v1.routes_groups import router as groups_router
 from app.api.v1.routes_resume_builder import router as resume_builder_router
 from app.api.v1.routes_assessments import router as assessments_router
 from app.api.v1.routes_matching import router as matching_router
+from app.api.v1.routes_uploads import router as uploads_router
 
 api_router = APIRouter()
 
@@ -50,3 +51,4 @@ api_router.include_router(groups_router)
 api_router.include_router(resume_builder_router)
 api_router.include_router(assessments_router)
 api_router.include_router(matching_router)
+api_router.include_router(uploads_router)

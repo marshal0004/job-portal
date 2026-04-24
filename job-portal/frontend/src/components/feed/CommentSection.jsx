@@ -1,23 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { postsAPI } from '../../api/posts';
-import { formatRelativeDate, getInitials } from '../../utils/formatters';
+import { formatRelativeDate, getInitials, getAvatarGradient } from '../../utils/formatters';
 import { Send, Loader2, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
-
-const AVATAR_GRADIENTS = [
-  'from-blue-500 to-indigo-600',
-  'from-emerald-500 to-teal-600',
-  'from-amber-500 to-orange-600',
-  'from-rose-500 to-pink-600',
-  'from-violet-500 to-purple-600',
-  'from-cyan-500 to-blue-600',
-];
-
-function getGradient(name) {
-  if (!name) return AVATAR_GRADIENTS[0];
-  const idx = name.charCodeAt(0) % AVATAR_GRADIENTS.length;
-  return AVATAR_GRADIENTS[idx];
-}
 
 function CommentItem({ comment }) {
   const authorName = comment.author_name || comment.user_name || 'Anonymous';
@@ -26,7 +11,7 @@ function CommentItem({ comment }) {
   return (
     <div className="flex gap-3 py-3">
       <div
-        className={`flex-shrink-0 w-9 h-9 rounded-full bg-gradient-to-br ${getGradient(authorName)} flex items-center justify-center text-white text-xs font-semibold`}
+        className={`flex-shrink-0 w-9 h-9 rounded-full bg-gradient-to-br ${getAvatarGradient(authorName)} flex items-center justify-center text-white text-xs font-semibold`}
       >
         {getInitials(authorName)}
       </div>

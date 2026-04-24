@@ -14,7 +14,7 @@ from app.models.audit_log import AuditLog
 from app.models.newsletter_subscriber import NewsletterSubscriber
 from app.models.post import Post, PostLike, PostComment, PostType
 from app.models.connection import Connection, ConnectionStatus
-from app.models.message import Conversation, Message
+from app.models.message import Conversation, Message, ConversationRead
 from app.models.profile_view import ProfileView
 from app.models.endorsement import SkillEndorsement
 from app.models.article import Article, ArticleLike
@@ -39,7 +39,7 @@ __all__ = [
     "NewsletterSubscriber",
     "Post", "PostLike", "PostComment", "PostType",
     "Connection", "ConnectionStatus",
-    "Conversation", "Message",
+    "Conversation", "Message", "ConversationRead",
     "ProfileView",
     "SkillEndorsement",
     "Article", "ArticleLike",

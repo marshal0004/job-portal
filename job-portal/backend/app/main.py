@@ -101,6 +101,8 @@ def create_app() -> FastAPI:
         # Ensure upload directories exist
         os.makedirs(os.path.join(upload_dir, "resumes"), exist_ok=True)
         os.makedirs(os.path.join(upload_dir, "logos"), exist_ok=True)
+        os.makedirs(os.path.join(upload_dir, "posts"), exist_ok=True)
+        os.makedirs(os.path.join(upload_dir, "avatars"), exist_ok=True)
 
     return app
 

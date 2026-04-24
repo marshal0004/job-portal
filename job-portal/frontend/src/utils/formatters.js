@@ -1,5 +1,24 @@
 import { format, formatDistanceToNow } from 'date-fns';
 
+const AVATAR_GRADIENTS = [
+  'from-blue-500 to-indigo-600',
+  'from-emerald-500 to-teal-600',
+  'from-amber-500 to-orange-600',
+  'from-rose-500 to-pink-600',
+  'from-violet-500 to-purple-600',
+  'from-cyan-500 to-blue-600',
+];
+
+/**
+ * Returns a Tailwind gradient class string for an avatar based on the name.
+ * Deterministic: same name always gets the same gradient.
+ */
+export function getAvatarGradient(name) {
+  if (!name) return AVATAR_GRADIENTS[0];
+  const idx = name.charCodeAt(0) % AVATAR_GRADIENTS.length;
+  return AVATAR_GRADIENTS[idx];
+}
+
 export function formatSalary(min, max, currency = 'USD') {
   const curr = currency === 'USD' ? '$' : currency;
   if (min && max) return `${curr}${Number(min).toLocaleString()} - ${curr}${Number(max).toLocaleString()}`;

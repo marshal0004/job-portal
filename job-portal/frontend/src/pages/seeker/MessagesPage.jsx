@@ -9,25 +9,10 @@ import { connectionsAPI } from '../../api/connections';
 import {
   Search, Send, MessageSquare, Plus, ArrowLeft,
 } from 'lucide-react';
-import { getInitials, truncate, formatRelativeDate } from '../../utils/formatters';
+import { getInitials, truncate, formatRelativeDate, getAvatarGradient } from '../../utils/formatters';
 import useDebounce from '../../hooks/useDebounce';
 import { toast } from 'sonner';
 import { cn } from '../../lib/utils';
-
-const avatarGradients = [
-  'from-blue-500 to-indigo-600',
-  'from-emerald-500 to-teal-600',
-  'from-amber-500 to-orange-600',
-  'from-rose-500 to-pink-600',
-  'from-violet-500 to-purple-600',
-  'from-cyan-500 to-blue-600',
-];
-
-function getGradient(name) {
-  if (!name) return avatarGradients[0];
-  const idx = name.charCodeAt(0) % avatarGradients.length;
-  return avatarGradients[idx];
-}
 
 function ConversationSkeleton() {
   return (
@@ -319,7 +304,7 @@ export default function MessagesPage() {
                     const user = getOtherUser(conv);
                     const name = user?.name || user?.full_name || `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Unknown';
                     const initials = getInitials(name);
-                    const gradient = getGradient(name);
+                    const gradient = getAvatarGradient(name);
                     const lastMsg = conv.last_message?.content || conv.last_message || '';
                     const time = conv.last_message_at || conv.last_message?.created_at || conv.updated_at;
                     const unread = conv.unread_count || 0;
@@ -394,7 +379,7 @@ export default function MessagesPage() {
                   </button>
 
                   <div
-                    className={`w-10 h-10 rounded-full bg-gradient-to-br ${getGradient(otherName)} flex items-center justify-center text-white font-semibold text-sm flex-shrink-0`}
+                    className={`w-10 h-10 rounded-full bg-gradient-to-br ${getAvatarGradient(otherName)} flex items-center justify-center text-white font-semibold text-sm flex-shrink-0`}
                   >
                     {getInitials(otherName)}
                   </div>
@@ -422,7 +407,7 @@ export default function MessagesPage() {
                       const isSent = msg.sender_id === selectedConv?.current_user_id || msg.is_sent || msg.is_mine;
                       const senderName = msg.sender_name || msg.sender?.name || 'Unknown';
                       const msgInitials = getInitials(senderName);
-                      const msgGradient = getGradient(senderName);
+                      const msgGradient = getAvatarGradient(senderName);
 
                       return (
                         <div
@@ -456,7 +441,7 @@ export default function MessagesPage() {
                           </div>
                           {isSent && (
                             <div
-                              className={`w-8 h-8 rounded-full bg-gradient-to-br ${getGradient('You')} flex items-center justify-center text-white font-semibold text-xs flex-shrink-0 mt-1`}
+                              className={`w-8 h-8 rounded-full bg-gradient-to-br ${getAvatarGradient('You')} flex items-center justify-center text-white font-semibold text-xs flex-shrink-0 mt-1`}
                             >
                               Y
                             </div>
@@ -550,7 +535,7 @@ export default function MessagesPage() {
                 const name = person.name || person.full_name || `${person.first_name || ''} ${person.last_name || ''}`.trim() || 'Unknown';
                 const headline = person.headline || person.title || '';
                 const initials = getInitials(name);
-                const gradient = getGradient(name);
+                const gradient = getAvatarGradient(name);
 
                 return (
                   <button

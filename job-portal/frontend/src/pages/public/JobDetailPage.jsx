@@ -12,6 +12,7 @@ import {
   Calendar,
   Wifi,
   Eye,
+  Zap,
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -44,6 +45,7 @@ export default function JobDetailPage() {
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(false);
+  const [easyApplying, setEasyApplying] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -71,6 +73,23 @@ export default function JobDetailPage() {
       toast.error(err.response?.data?.detail || 'Failed to apply');
     } finally {
       setApplying(false);
+    }
+  };
+
+  const handleEasyApply = async () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    try {
+      setEasyApplying(true);
+      await jobsAPI.easyApply(id);
+      toast.success('Easy Apply submitted! Your profile data was used to apply.');
+      setJob((prev) => ({ ...prev, has_applied: true }));
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'Failed to easy apply');
+    } finally {
+      setEasyApplying(false);
     }
   };
 
@@ -178,14 +197,34 @@ export default function JobDetailPage() {
 
             {/* Actions */}
             <div className="flex flex-wrap gap-3 mb-8">
-              {isAuthenticated && userRole === 'JOB_SEEKER' && (
+              {isAuthenticated && userRole === 'JOB_SEEKER' && !job.has_applied && (
+                <>
+                  <Button
+                    size="lg"
+                    onClick={handleEasyApply}
+                    loading={easyApplying}
+                    className="gap-1.5"
+                  >
+                    <Zap className="h-4 w-4" />
+                    Easy Apply
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={handleApply}
+                    loading={applying}
+                  >
+                    Apply Now
+                  </Button>
+                </>
+              )}
+              {isAuthenticated && userRole === 'JOB_SEEKER' && job.has_applied && (
                 <Button
                   size="lg"
-                  onClick={handleApply}
-                  loading={applying}
-                  disabled={job.has_applied}
+                  disabled
+                  variant="secondary"
                 >
-                  {job.has_applied ? 'Already Applied' : 'Apply Now'}
+                  Already Applied
                 </Button>
               )}
               {!isAuthenticated && (
