@@ -2,21 +2,47 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from app.core.config import settings
 import os
 
-# Get database URL, ensuring it uses aiosqlite driver for SQLite
-db_url = settings.DATABASE_URL
-if db_url and db_url.startswith("file:"):
-    # Convert file: URL to proper SQLAlchemy format
-    db_url = "sqlite+aiosqlite:///dev.db"
 
-# Ensure SQLite URLs use the correct driver
-if db_url and db_url.startswith("sqlite:") and "+aiosqlite" not in db_url:
-    db_url = db_url.replace("sqlite:", "sqlite+aiosqlite:")
+def _build_database_url() -> str:
+    """Build the database URL with proper driver."""
+    db_url = settings.DATABASE_URL
 
-engine = create_async_engine(
-    db_url,
-    echo=settings.APP_ENV == "development",
-    connect_args={"check_same_thread": False} if "sqlite" in db_url else {},
-)
+    # Handle file: URLs that aren't valid SQLAlchemy format
+    if db_url and db_url.startswith("file:"):
+        db_url = "sqlite+aiosqlite:///./dev.db"
+
+    # Ensure SQLite URLs use the correct driver
+    if db_url and db_url.startswith("sqlite:") and "+aiosqlite" not in db_url:
+        db_url = db_url.replace("sqlite:", "sqlite+aiosqlite:")
+
+    return db_url
+
+
+def _build_engine_kwargs(db_url: str) -> dict:
+    """Build engine kwargs based on database type."""
+    kwargs = {
+        "echo": settings.APP_ENV == "development" or settings.DB_ECHO,
+    }
+
+    # SQLite-specific connect args
+    if "sqlite" in db_url:
+        kwargs["connect_args"] = {"check_same_thread": False}
+    elif settings.is_postgresql:
+        kwargs.update({
+            "pool_size": settings.DB_POOL_SIZE,
+            "max_overflow": settings.DB_MAX_OVERFLOW,
+            "pool_recycle": settings.DB_POOL_RECYCLE,
+            "pool_pre_ping": True,
+        })
+
+    return kwargs
+
+
+# Build at module level but with safe URL handling
+db_url = _build_database_url()
+engine_kwargs = _build_engine_kwargs(db_url)
+
+engine = create_async_engine(db_url, **engine_kwargs)
 
 AsyncSessionLocal = async_sessionmaker(
     engine,

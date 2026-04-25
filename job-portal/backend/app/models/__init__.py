@@ -21,6 +21,8 @@ from app.models.article import Article, ArticleLike
 from app.models.group import Group, GroupMember, GroupPost, GroupRole
 from app.models.resume import Resume
 from app.models.assessment import Assessment, SkillAssessmentAttempt, AttemptStatus, SkillBadge
+from app.models.two_factor import TwoFactorSecret
+from app.models.push_subscription import PushSubscription
 
 __all__ = [
     "User", "UserRole",
@@ -46,4 +48,6 @@ __all__ = [
     "Group", "GroupMember", "GroupPost", "GroupRole",
     "Resume",
     "Assessment", "SkillAssessmentAttempt", "AttemptStatus", "SkillBadge",
+    "TwoFactorSecret",
+    "PushSubscription",
 ]

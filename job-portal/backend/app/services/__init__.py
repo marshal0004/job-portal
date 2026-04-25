@@ -25,6 +25,9 @@ from app.services.group_service import GroupService
 from app.services.resume_builder_service import ResumeBuilderService
 from app.services.skill_assessment_service import SkillAssessmentService
 from app.services.matching_service import MatchingService
+from app.services.oauth_service import OAuthService
+from app.services.two_factor_service import TwoFactorService
+from app.services.push_notification_service import PushNotificationService
 
 __all__ = [
     "AuthService",
@@ -52,4 +55,7 @@ __all__ = [
     "ResumeBuilderService",
     "SkillAssessmentService",
     "MatchingService",
+    "OAuthService",
+    "TwoFactorService",
+    "PushNotificationService",
 ]

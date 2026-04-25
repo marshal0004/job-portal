@@ -13,13 +13,32 @@
     --color-danger-hover: #dc2626;
   }
 
+  .dark {
+    --color-primary: #818cf8;
+    --color-primary-hover: #6366f1;
+    --color-primary-light: #312e81;
+    --color-secondary: #38bdf8;
+    --color-success: #4ade80;
+    --color-warning: #fbbf24;
+    --color-danger: #f87171;
+    --color-danger-hover: #ef4444;
+  }
+
   body {
     @apply bg-gray-50 text-gray-900 antialiased;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
+  .dark body {
+    @apply bg-gray-950 text-gray-100;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold text-gray-900;
+  }
+
+  .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
+    @apply text-gray-100;
   }
 
   /* Smooth scrolling */
@@ -41,6 +60,17 @@
   ::-webkit-scrollbar-thumb:hover {
     background: #a5b4fc;
   }
+
+  /* Dark mode scrollbar */
+  .dark ::-webkit-scrollbar-track {
+    background: #1e1e2e;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: #4b5563;
+  }
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+  }
 }
 
 /* Custom component styles */
@@ -48,21 +78,36 @@
   .btn-primary {
     @apply bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
   }
+  .dark .btn-primary {
+    @apply bg-indigo-500 hover:bg-indigo-400;
+  }
 
   .btn-secondary {
     @apply bg-white hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 rounded-lg border border-gray-300 transition-colors duration-200;
+  }
+  .dark .btn-secondary {
+    @apply bg-gray-800 hover:bg-gray-700 text-gray-300 border-gray-600;
   }
 
   .btn-danger {
     @apply bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
   }
+  .dark .btn-danger {
+    @apply bg-red-500 hover:bg-red-400;
+  }
 
   .input-field {
     @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-200;
   }
+  .dark .input-field {
+    @apply bg-gray-800 border-gray-600 text-gray-100 placeholder-gray-400 focus:ring-indigo-400 focus:border-indigo-400;
+  }
 
   .card {
     @apply bg-white rounded-xl shadow-sm border border-gray-200 p-6;
+  }
+  .dark .card {
+    @apply bg-gray-900 border-gray-800;
   }
 
   .badge {

@@ -24,6 +24,11 @@ from app.api.v1.routes_resume_builder import router as resume_builder_router
 from app.api.v1.routes_assessments import router as assessments_router
 from app.api.v1.routes_matching import router as matching_router
 from app.api.v1.routes_uploads import router as uploads_router
+from app.api.v1.routes_ws import router as ws_router
+from app.api.v1.routes_oauth import router as oauth_router
+from app.api.v1.routes_two_factor import router as two_factor_router
+from app.api.v1.routes_push import router as push_router
+from app.api.v1.routes_search import router as search_router
 
 api_router = APIRouter()
 
@@ -52,3 +57,8 @@ api_router.include_router(resume_builder_router)
 api_router.include_router(assessments_router)
 api_router.include_router(matching_router)
 api_router.include_router(uploads_router)
+api_router.include_router(ws_router)
+api_router.include_router(oauth_router)
+api_router.include_router(two_factor_router)
+api_router.include_router(push_router)
+api_router.include_router(search_router)

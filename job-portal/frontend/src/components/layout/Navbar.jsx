@@ -1,6 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import useCurrentUser from '../../hooks/useCurrentUser';
+import useThemeStore from '../../store/themeStore';
+import ThemeToggle from '../ui/ThemeToggle';
 import { Briefcase, Bell, User, LogOut, Menu, X, Search, Shield, Building2, ChevronDown, DollarSign, Star, Rss, Users, MessageSquare, FileText, Award, Brain, BookOpen, Layers } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { meAPI } from '../../api/me';
@@ -68,7 +70,7 @@ export default function Navbar() {
   const userName = user?.email ? user.email.split('@')[0] : 'Dashboard';
 
   return (
-    <nav className="bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50">
+    <nav className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-100 dark:border-gray-800 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           {/* Left: Logo + nav links */}
@@ -132,11 +134,14 @@ export default function Navbar() {
                   </Link>
                 )}
 
+                {/* Theme Toggle */}
+                <ThemeToggle />
+
                 {/* Notifications bell */}
-                <Link to={notificationsPath} className="relative p-2.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                <Link to={notificationsPath} className="relative p-2.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
                   <Bell className="w-5 h-5" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white">
+                    <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white dark:ring-gray-800">
                       {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                   )}

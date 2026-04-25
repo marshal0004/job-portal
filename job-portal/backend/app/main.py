@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 from app.core.middleware import RequestLoggingMiddleware
 from app.core.exceptions import setup_exception_handlers
+from app.core.ws_manager import ws_manager
 from app.api.v1.router import api_router
 from app.db.session import engine
 from sqlmodel import SQLModel
@@ -57,7 +58,7 @@ def create_app() -> FastAPI:
     @app.get("/health/detailed")
     async def health_detailed():
         """Detailed platform health check."""
-        from app.db.session import get_db, async_session
+        from app.db.session import get_db, AsyncSessionLocal
         from app.models.user import User
         from app.models.job import Job
         from app.models.application import Application
@@ -65,7 +66,7 @@ def create_app() -> FastAPI:
         db_status = "healthy"
         db_info = {}
         try:
-            async with async_session() as session:
+            async with AsyncSessionLocal() as session:
                 total_users = await session.scalar(select(func.count()).select_from(User)) or 0
                 total_jobs = await session.scalar(select(func.count()).select_from(Job)) or 0
                 total_applications = await session.scalar(select(func.count()).select_from(Application)) or 0
@@ -82,15 +83,22 @@ def create_app() -> FastAPI:
         if _start_time:
             uptime = round(time.time() - _start_time, 1)
 
+        # WebSocket stats
+        ws_info = {
+            "total_connections": ws_manager.total_connections(),
+            "online_users": len(ws_manager.online_user_ids()),
+        }
+
         return {
             "status": db_status,
             "database": db_status,
             "db_info": db_info,
+            "websocket": ws_info,
             "uptime_seconds": uptime,
             "version": "1.0.0",
         }
 
-    # Startup: create tables + upload directories
+    # Startup: create tables + upload directories + start WS heartbeat
     @app.on_event("startup")
     async def startup():
         global _start_time
@@ -103,6 +111,14 @@ def create_app() -> FastAPI:
         os.makedirs(os.path.join(upload_dir, "logos"), exist_ok=True)
         os.makedirs(os.path.join(upload_dir, "posts"), exist_ok=True)
         os.makedirs(os.path.join(upload_dir, "avatars"), exist_ok=True)
+
+        # Start WebSocket heartbeat
+        await ws_manager.start_heartbeat()
+
+    # Shutdown: stop WS heartbeat and clean up connections
+    @app.on_event("shutdown")
+    async def shutdown():
+        await ws_manager.stop_heartbeat()
 
     return app
 

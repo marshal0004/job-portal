@@ -49,6 +49,10 @@ import WriteArticlePage from '../pages/seeker/WriteArticlePage';
 import ProfileViewPage from '../pages/seeker/ProfileViewPage';
 import AIMatchingPage from '../pages/seeker/AIMatchingPage';
 
+// Auth (additional - P1)
+import OAuthCallbackPage from '../pages/auth/OAuthCallbackPage';
+import TwoFactorPage from '../pages/auth/TwoFactorPage';
+
 // Employer
 import EmployerDashboard from '../pages/employer/DashboardPage';
 import CreateJobPage from '../pages/employer/CreateJobPage';
@@ -96,6 +100,8 @@ export default function AppRouter() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/auth/:provider/callback" element={<OAuthCallbackPage />} />
+            <Route path="/2fa" element={<TwoFactorPage />} />
 
             {/* Seeker */}
             <Route path="/dashboard" element={<ProtectedRoute role="JOB_SEEKER"><SeekerDashboard /></ProtectedRoute>} />
